@@ -17,8 +17,14 @@ function parseFormData(formData: FormData) {
     highlighted: formData.get("highlighted") === "on",
     ctaText: formData.get("ctaText"),
     order: formData.get("order") ?? "0",
+    paddlePriceId: formData.get("paddlePriceId") ?? "",
     published: formData.get("published") === "on",
   });
+}
+
+function revalidatePricingPages() {
+  revalidatePath("/admin/pricing");
+  revalidatePath("/pricing");
 }
 
 export async function createPricingPackage(
@@ -32,8 +38,7 @@ export async function createPricingPackage(
   }
 
   await prisma.pricingPackage.create({ data: parsed.data });
-  revalidatePath("/admin/pricing");
-  revalidatePath("/pricing");
+  revalidatePricingPages();
   redirect("/admin/pricing");
 }
 
@@ -49,14 +54,12 @@ export async function updatePricingPackage(
   }
 
   await prisma.pricingPackage.update({ where: { id }, data: parsed.data });
-  revalidatePath("/admin/pricing");
-  revalidatePath("/pricing");
+  revalidatePricingPages();
   redirect("/admin/pricing");
 }
 
 export async function deletePricingPackage(id: string) {
   await requireAdmin();
   await prisma.pricingPackage.delete({ where: { id } });
-  revalidatePath("/admin/pricing");
-  revalidatePath("/pricing");
+  revalidatePricingPages();
 }

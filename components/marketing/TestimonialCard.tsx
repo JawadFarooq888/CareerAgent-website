@@ -40,9 +40,11 @@ export function TestimonialCard({
         </span>
         <div className="min-w-0">
           <p className="text-sm font-semibold text-ink-950">{name}</p>
-          <p className="text-xs text-ink-900/70">
-            {role} &middot; {company}
-          </p>
+          {(role || company) && (
+            <p className="text-xs text-ink-900/70">
+              {[role, company].filter(Boolean).join(" · ")}
+            </p>
+          )}
         </div>
       </figcaption>
     </figure>

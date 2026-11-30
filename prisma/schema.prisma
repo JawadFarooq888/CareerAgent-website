@@ -54,6 +54,7 @@ model PricingPackage {
   features    String[]
   highlighted Boolean  @default(false)
   ctaText     String   @default("Get Started")
+  paddlePriceId String?
   order       Int      @default(0)
   published   Boolean  @default(true)
 }
@@ -64,6 +65,7 @@ model BlogPost {
   slug            String    @unique
   excerpt         String
   content         String
+  category        String    @default("Career Advice")
   coverImage      String?
   seoTitle        String?
   seoDescription  String?

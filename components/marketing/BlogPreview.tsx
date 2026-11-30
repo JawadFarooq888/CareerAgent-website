@@ -4,8 +4,9 @@ import { getAllBlogPosts } from "@/lib/blog";
 import { BlogPostCard } from "@/components/marketing/BlogPostCard";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 
-export function BlogPreview() {
-  const posts = getAllBlogPosts().slice(0, 3);
+export async function BlogPreview() {
+  const posts = (await getAllBlogPosts()).slice(0, 3);
+  if (posts.length === 0) return null;
 
   return (
     <section className="bg-white py-20 sm:py-28">

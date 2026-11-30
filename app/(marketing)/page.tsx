@@ -9,6 +9,10 @@ import { FaqPreview } from "@/components/marketing/FaqPreview";
 import { CTASection } from "@/components/marketing/CTASection";
 import { FadeIn } from "@/components/marketing/FadeIn";
 
+// The homepage shows blog posts and testimonials from the admin panel. Admin
+// changes refresh it on demand; this is an hourly backstop.
+export const revalidate = 3600;
+
 export default function HomePage() {
   return (
     <>

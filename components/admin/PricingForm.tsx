@@ -21,6 +21,7 @@ export function PricingForm({
     highlighted: boolean;
     ctaText: string;
     order: number;
+    paddlePriceId: string | null;
     published: boolean;
   };
   submitLabel?: string;
@@ -45,7 +46,20 @@ export function PricingForm({
         rows={6}
         defaultValue={initial?.features?.join("\n") ?? ""}
       />
-      <TextField label="Sort Order" name="order" type="number" defaultValue={String(initial?.order ?? 0)} />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <TextField label="Sort Order (lower shows first)" name="order" type="number" defaultValue={String(initial?.order ?? 0)} />
+        <div>
+          <TextField
+            label="Paddle Price ID (optional)"
+            name="paddlePriceId"
+            defaultValue={initial?.paddlePriceId ?? ""}
+            placeholder="pri_01..."
+          />
+          <p className="mt-1.5 text-xs text-ink-900/70">
+            When set (and Paddle is configured), the card shows a Buy Now button.
+          </p>
+        </div>
+      </div>
 
       <div className="flex gap-6">
         <label className="flex items-center gap-2 text-sm font-medium text-ink-900">

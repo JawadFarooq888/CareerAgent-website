@@ -19,6 +19,13 @@ function parseFormData(formData: FormData) {
   });
 }
 
+// The homepage also shows testimonials.
+function revalidateTestimonialPages() {
+  revalidatePath("/admin/testimonials");
+  revalidatePath("/testimonials");
+  revalidatePath("/");
+}
+
 export async function createTestimonial(
   _prevState: FormActionResult,
   formData: FormData
@@ -30,8 +37,7 @@ export async function createTestimonial(
   }
 
   await prisma.testimonial.create({ data: parsed.data });
-  revalidatePath("/admin/testimonials");
-  revalidatePath("/testimonials");
+  revalidateTestimonialPages();
   redirect("/admin/testimonials");
 }
 
@@ -47,14 +53,12 @@ export async function updateTestimonial(
   }
 
   await prisma.testimonial.update({ where: { id }, data: parsed.data });
-  revalidatePath("/admin/testimonials");
-  revalidatePath("/testimonials");
+  revalidateTestimonialPages();
   redirect("/admin/testimonials");
 }
 
 export async function deleteTestimonial(id: string) {
   await requireAdmin();
   await prisma.testimonial.delete({ where: { id } });
-  revalidatePath("/admin/testimonials");
-  revalidatePath("/testimonials");
+  revalidateTestimonialPages();
 }

@@ -1,3 +1,6 @@
+import { cache } from "react";
+import { prisma } from "@/lib/prisma";
+
 export interface BlogPostData {
   slug: string;
   title: string;
@@ -9,10 +12,9 @@ export interface BlogPostData {
   seoDescription?: string;
 }
 
-// Placeholder posts — swap this module for Prisma queries (`prisma.blogPost.findMany`)
-// once the database is connected. Keeping the data-access surface here means only
-// this file needs to change.
-const posts: BlogPostData[] = [
+// The original posts. They seed the database (prisma/seed-content.ts) and are
+// shown as a fallback if the database cannot be reached.
+export const staticBlogPosts: BlogPostData[] = [
   {
     slug: "5-resume-mistakes-costing-you-interviews",
     title: "5 Resume Mistakes That Are Costing You Interviews",
@@ -144,12 +146,66 @@ const posts: BlogPostData[] = [
   },
 ];
 
-export function getAllBlogPosts(): BlogPostData[] {
-  return [...posts].sort(
-    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-  );
+function byNewest(a: BlogPostData, b: BlogPostData) {
+  return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
 }
 
-export function getBlogPostBySlug(slug: string): BlogPostData | undefined {
-  return posts.find((post) => post.slug === slug);
+// Admin writes posts as plain text; a blank line starts a new paragraph.
+export function splitParagraphs(content: string): string[] {
+  return content
+    .split(/\r?\n\s*\r?\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
 }
+
+type BlogPostRow = {
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  publishedAt: Date | null;
+  createdAt: Date;
+  seoTitle: string | null;
+  seoDescription: string | null;
+};
+
+export function toBlogPostData(row: BlogPostRow): BlogPostData {
+  return {
+    slug: row.slug,
+    title: row.title,
+    excerpt: row.excerpt,
+    content: splitParagraphs(row.content),
+    category: row.category,
+    publishedAt: (row.publishedAt ?? row.createdAt).toISOString().slice(0, 10),
+    seoTitle: row.seoTitle || undefined,
+    seoDescription: row.seoDescription || undefined,
+  };
+}
+
+export async function getAllBlogPosts(): Promise<BlogPostData[]> {
+  try {
+    const rows = await prisma.blogPost.findMany({
+      where: { published: true },
+      orderBy: { publishedAt: "desc" },
+    });
+    return rows.map(toBlogPostData).sort(byNewest);
+  } catch (error) {
+    console.error("Blog: database unavailable, using built-in posts.", error);
+    return [...staticBlogPosts].sort(byNewest);
+  }
+}
+
+// cache() dedupes the lookup between generateMetadata and the page render.
+export const getBlogPostBySlug = cache(async function getBlogPostBySlug(
+  slug: string
+): Promise<BlogPostData | undefined> {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return undefined;
+  try {
+    const row = await prisma.blogPost.findUnique({ where: { slug } });
+    return row?.published ? toBlogPostData(row) : undefined;
+  } catch (error) {
+    console.error("Blog: database unavailable, using built-in posts.", error);
+    return staticBlogPosts.find((post) => post.slug === slug);
+  }
+});

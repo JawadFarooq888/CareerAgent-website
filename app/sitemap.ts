@@ -17,7 +17,9 @@ const staticRoutes = [
   "refund-policy",
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = staticRoutes.map((path) => ({
     url: `${siteConfig.url}/${path}`,
     lastModified: new Date(),
@@ -25,7 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: path === "" ? 1 : 0.7,
   }));
 
-  const blogEntries: MetadataRoute.Sitemap = getAllBlogPosts().map((post) => ({
+  const blogEntries: MetadataRoute.Sitemap = (await getAllBlogPosts()).map((post) => ({
     url: `${siteConfig.url}/blog/${post.slug}`,
     lastModified: new Date(post.publishedAt),
     changeFrequency: "monthly",

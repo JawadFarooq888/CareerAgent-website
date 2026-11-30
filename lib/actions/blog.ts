@@ -17,8 +17,17 @@ function parseFormData(formData: FormData) {
     coverImage: formData.get("coverImage") ?? "",
     seoTitle: formData.get("seoTitle") ?? "",
     seoDescription: formData.get("seoDescription") ?? "",
+    category: formData.get("category") ?? "",
     published: formData.get("published") === "on",
   });
+}
+
+// Refresh every public page that lists or links to blog posts.
+function revalidateBlogPages() {
+  revalidatePath("/admin/blog");
+  revalidatePath("/blog");
+  revalidatePath("/");
+  revalidatePath("/sitemap.xml");
 }
 
 export async function createBlogPost(
@@ -42,8 +51,7 @@ export async function createBlogPost(
     return { ok: false, message: "A post with this slug may already exist." };
   }
 
-  revalidatePath("/admin/blog");
-  revalidatePath("/blog");
+  revalidateBlogPages();
   redirect("/admin/blog");
 }
 
@@ -72,14 +80,12 @@ export async function updateBlogPost(
     return { ok: false, message: "A post with this slug may already exist." };
   }
 
-  revalidatePath("/admin/blog");
-  revalidatePath("/blog");
+  revalidateBlogPages();
   redirect("/admin/blog");
 }
 
 export async function deleteBlogPost(id: string) {
   await requireAdmin();
   await prisma.blogPost.delete({ where: { id } });
-  revalidatePath("/admin/blog");
-  revalidatePath("/blog");
+  revalidateBlogPages();
 }

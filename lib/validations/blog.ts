@@ -11,6 +11,12 @@ export const blogPostSchema = z.object({
   coverImage: z.string().url().optional().or(z.literal("")),
   seoTitle: z.string().optional(),
   seoDescription: z.string().optional(),
+  category: z
+    .string()
+    .trim()
+    .max(60, "Category is too long.")
+    .optional()
+    .transform((value) => value || "Career Advice"),
   published: z.boolean(),
 });
 

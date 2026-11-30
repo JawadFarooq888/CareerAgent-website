@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { testimonials } from "@/lib/placeholder-data";
+import { getTestimonials } from "@/lib/site-data";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { TestimonialCard } from "@/components/marketing/TestimonialCard";
 
-export function TestimonialsPreview() {
+export async function TestimonialsPreview() {
+  const testimonials = (await getTestimonials()).slice(0, 6);
+  if (testimonials.length === 0) return null;
+
   return (
     <section className="bg-mist-50 py-20 sm:py-28">
       <div className="container-page">
@@ -15,8 +18,8 @@ export function TestimonialsPreview() {
         />
 
         <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {testimonials.map((t) => (
-            <TestimonialCard key={t.name} {...t} />
+          {testimonials.map((t, i) => (
+            <TestimonialCard key={`${t.name}-${i}`} {...t} />
           ))}
         </div>
 

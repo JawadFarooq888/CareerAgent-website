@@ -6,6 +6,17 @@ import type { FormActionResult } from "@/lib/actions/blog";
 
 type Action = (prevState: FormActionResult, formData: FormData) => Promise<FormActionResult>;
 
+const BLOG_CATEGORIES = [
+  "Resume Tips",
+  "Job Search Strategies",
+  "LinkedIn Tips",
+  "Interview Preparation",
+  "Salary Negotiation",
+  "Remote Jobs",
+  "Reverse Recruiting",
+  "Career Advice",
+];
+
 export function BlogForm({
   action,
   initial,
@@ -17,6 +28,7 @@ export function BlogForm({
     slug: string;
     excerpt: string;
     content: string;
+    category: string;
     coverImage: string | null;
     seoTitle: string | null;
     seoDescription: string | null;
@@ -32,8 +44,31 @@ export function BlogForm({
         <TextField label="Title" name="title" required defaultValue={initial?.title} />
         <TextField label="Slug" name="slug" required defaultValue={initial?.slug} placeholder="my-post-title" />
       </div>
-      <TextAreaField label="Excerpt" name="excerpt" required rows={2} defaultValue={initial?.excerpt} />
-      <TextAreaField label="Content" name="content" required rows={10} defaultValue={initial?.content} />
+      <div>
+        <label htmlFor="category" className="mb-1.5 block text-sm font-medium text-ink-900">
+          Category
+        </label>
+        <input
+          id="category"
+          name="category"
+          list="blog-categories"
+          defaultValue={initial?.category ?? ""}
+          placeholder="Career Advice"
+          className="w-full rounded-lg border border-black/10 bg-white px-4 py-2.5 text-sm text-ink-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
+        />
+        <datalist id="blog-categories">
+          {BLOG_CATEGORIES.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+      </div>
+      <TextAreaField label="Excerpt (short summary shown on cards)" name="excerpt" required rows={2} defaultValue={initial?.excerpt} />
+      <div>
+        <TextAreaField label="Content" name="content" required rows={14} defaultValue={initial?.content} />
+        <p className="mt-1.5 text-xs text-ink-900/70">
+          Leave an empty line between paragraphs. Each block becomes its own paragraph on the site.
+        </p>
+      </div>
       <TextField label="Cover Image URL (optional)" name="coverImage" defaultValue={initial?.coverImage ?? ""} />
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField label="SEO Title (optional)" name="seoTitle" defaultValue={initial?.seoTitle ?? ""} />

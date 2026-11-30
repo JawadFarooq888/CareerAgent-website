@@ -4,8 +4,11 @@ import { CTASection } from "@/components/marketing/CTASection";
 import { TestimonialCard } from "@/components/marketing/TestimonialCard";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { FadeIn } from "@/components/marketing/FadeIn";
-import { testimonials } from "@/lib/placeholder-data";
+import { getTestimonials } from "@/lib/site-data";
 import { siteConfig } from "@/lib/site-config";
+
+// Refreshed on demand when testimonials change in the admin panel; hourly as a backstop.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Success Stories",
@@ -15,7 +18,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function TestimonialsPage() {
+export default async function TestimonialsPage() {
+  const testimonials = await getTestimonials();
+
   // Note: no aggregateRating/review schema here on purpose — Google's
   // structured data policy prohibits review markup that isn't from real,
   // verifiable reviewers. Add it back once the testimonials above are
@@ -42,8 +47,8 @@ export default function TestimonialsPage() {
       <FadeIn>
         <section className="bg-mist-50 py-20 sm:py-28">
           <div className="container-page grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {testimonials.map((t) => (
-              <TestimonialCard key={t.name} {...t} />
+            {testimonials.map((t, i) => (
+              <TestimonialCard key={`${t.name}-${i}`} {...t} />
             ))}
           </div>
         </section>

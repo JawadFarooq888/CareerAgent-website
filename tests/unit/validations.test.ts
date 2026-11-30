@@ -84,6 +84,13 @@ describe("blogPostSchema", () => {
     }
   );
 
+  it("defaults a blank category to Career Advice", () => {
+    expect(blogPostSchema.parse({ ...valid, category: "  " }).category).toBe("Career Advice");
+    expect(blogPostSchema.parse({ ...valid, category: "Resume Tips" }).category).toBe(
+      "Resume Tips"
+    );
+  });
+
   it("allows an empty cover image but rejects a non-URL", () => {
     expect(blogPostSchema.safeParse({ ...valid, coverImage: "" }).success).toBe(true);
     expect(blogPostSchema.safeParse({ ...valid, coverImage: "not a url" }).success).toBe(false);
@@ -104,6 +111,16 @@ describe("pricingPackageSchema", () => {
   it("splits features by line, trims them and drops blanks", () => {
     const result = pricingPackageSchema.parse(valid);
     expect(result.features).toEqual(["One", "Two"]);
+  });
+
+  it("accepts a Paddle price ID, stores blank as null, rejects anything else", () => {
+    expect(pricingPackageSchema.parse({ ...valid, paddlePriceId: "pri_01abc" }).paddlePriceId).toBe(
+      "pri_01abc"
+    );
+    expect(pricingPackageSchema.parse({ ...valid, paddlePriceId: " " }).paddlePriceId).toBeNull();
+    expect(pricingPackageSchema.safeParse({ ...valid, paddlePriceId: "price_123" }).success).toBe(
+      false
+    );
   });
 
   it("coerces order to an integer", () => {

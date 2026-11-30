@@ -10,7 +10,8 @@
     "postinstall": "prisma generate",
     "db:seed": "tsx prisma/seed.ts",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "db:seed-content": "tsx prisma/seed-content.ts"
   },
   "dependencies": {
     "@paddle/paddle-js": "^1.6.5",

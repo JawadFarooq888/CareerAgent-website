@@ -4,8 +4,12 @@ import { PricingCard } from "@/components/marketing/PricingCard";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { FadeIn } from "@/components/marketing/FadeIn";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import { pricingPackages, faqs } from "@/lib/placeholder-data";
+import { faqs } from "@/lib/placeholder-data";
+import { getPricingPackages } from "@/lib/site-data";
 import { siteConfig } from "@/lib/site-config";
+
+// Refreshed on demand when packages change in the admin panel; hourly as a backstop.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -15,7 +19,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const pricingPackages = await getPricingPackages();
   const pricingJsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -32,11 +37,11 @@ export default function PricingPage() {
       "@type": "OfferCatalog",
       name: "Pricing Packages",
       itemListElement: pricingPackages
-        .filter((pkg) => pkg.price.startsWith("$"))
+        .filter((pkg) => /^\$\s*[\d,]+(\.\d+)?$/.test(pkg.price.trim()))
         .map((pkg) => ({
           "@type": "Offer",
           name: pkg.name,
-          price: pkg.price.replace("$", ""),
+          price: pkg.price.replace(/[^\d.]/g, ""),
           priceCurrency: "USD",
           description: pkg.description,
         })),
@@ -55,8 +60,8 @@ export default function PricingPage() {
       <FadeIn>
         <section className="bg-white py-20 sm:py-28">
           <div className="container-page grid gap-8 lg:grid-cols-3">
-            {pricingPackages.map((pkg) => (
-              <PricingCard key={pkg.name} {...pkg} />
+            {pricingPackages.map((pkg, i) => (
+              <PricingCard key={`${pkg.name}-${i}`} {...pkg} />
             ))}
           </div>
         </section>
