@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import { TextField, TextAreaField } from "@/components/ui/FormField";
+import { MarkdownEditor } from "@/components/admin/MarkdownEditor";
+import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import type { FormActionResult } from "@/lib/actions/blog";
 
 type Action = (prevState: FormActionResult, formData: FormData) => Promise<FormActionResult>;
@@ -63,13 +65,12 @@ export function BlogForm({
         </datalist>
       </div>
       <TextAreaField label="Excerpt (short summary shown on cards)" name="excerpt" required rows={2} defaultValue={initial?.excerpt} />
-      <div>
-        <TextAreaField label="Content" name="content" required rows={14} defaultValue={initial?.content} />
-        <p className="mt-1.5 text-xs text-ink-900/70">
-          Leave an empty line between paragraphs. Each block becomes its own paragraph on the site.
-        </p>
-      </div>
-      <TextField label="Cover Image URL (optional)" name="coverImage" defaultValue={initial?.coverImage ?? ""} />
+      <MarkdownEditor name="content" required defaultValue={initial?.content} />
+      <ImageUploadField
+        name="coverImage"
+        label="Cover Image (optional, shown on the blog card and at the top of the post)"
+        defaultValue={initial?.coverImage ?? ""}
+      />
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField label="SEO Title (optional)" name="seoTitle" defaultValue={initial?.seoTitle ?? ""} />
         <TextField label="SEO Description (optional)" name="seoDescription" defaultValue={initial?.seoDescription ?? ""} />

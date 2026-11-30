@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBlogPostBySlug } from "@/lib/blog";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { Markdown } from "@/components/marketing/Markdown";
 import { CTASection } from "@/components/marketing/CTASection";
 import { siteConfig } from "@/lib/site-config";
 
@@ -106,10 +107,17 @@ export default async function BlogPostPage({
             })}
           </time>
 
-          <div className="prose prose-neutral mt-10 max-w-none prose-headings:text-ink-950 prose-a:text-brand-600">
-            {post.content.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
+          {post.coverImage && (
+            // eslint-disable-next-line @next/next/no-img-element -- uploaded images have no fixed size
+            <img
+              src={post.coverImage}
+              alt=""
+              className="mt-8 aspect-[16/9] w-full rounded-2xl object-cover"
+            />
+          )}
+
+          <div className="prose prose-neutral mt-10 max-w-none prose-headings:text-ink-950 prose-a:text-brand-600 prose-img:rounded-xl">
+            <Markdown>{post.content.join("\n\n")}</Markdown>
           </div>
         </div>
       </article>

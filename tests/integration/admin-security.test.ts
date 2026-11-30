@@ -38,6 +38,7 @@ const faqs = await import("@/lib/actions/faqs");
 const services = await import("@/lib/actions/services");
 const settings = await import("@/lib/actions/settings");
 const subscribers = await import("@/lib/actions/subscribers");
+const account = await import("@/lib/actions/account");
 const inquiries = await import("@/lib/actions/inquiries");
 const { GET: exportSubscribers } = await import("@/app/admin/(dashboard)/newsletter/export/route");
 const { default: proxy } = await import("@/proxy");
@@ -80,6 +81,7 @@ const adminActions: [string, () => Promise<unknown>][] = [
   ["deleteService", () => services.deleteService("id")],
   ["updateSiteSettings", () => settings.updateSiteSettings(null, anyForm())],
   ["deleteSubscriber", () => subscribers.deleteSubscriber("id")],
+  ["changePassword", () => account.changePassword(null, anyForm())],
   ["updateInquiryStatus", () => inquiries.updateInquiryStatus("id", "CLOSED")],
 ];
 
@@ -103,6 +105,7 @@ describe("admin Server Actions without a session", () => {
       services,
       settings,
       subscribers,
+      account,
       inquiries,
     ].flatMap((mod) =>
       Object.entries(mod).filter(([, v]) => typeof v === "function").map(([k]) => k)

@@ -11,6 +11,51 @@ const { JsonLd } = await import("@/components/marketing/JsonLd");
 const { PricingCard } = await import("@/components/marketing/PricingCard");
 const { BlogPostCard } = await import("@/components/marketing/BlogPostCard");
 const { Button } = await import("@/components/ui/Button");
+const { Markdown } = await import("@/components/marketing/Markdown");
+
+describe("Markdown (blog post body)", () => {
+  const html = (md: string) => renderToStaticMarkup(<Markdown>{md}</Markdown>);
+
+  it("renders formatting", () => {
+    const out = html("## Tips\n\n**Bold** and _italic_\n\n- one\n- two");
+    expect(out).toContain("<h2>Tips</h2>");
+    expect(out).toContain("<strong>Bold</strong>");
+    expect(out).toContain("<em>italic</em>");
+    expect(out).toContain("<li>one</li>");
+  });
+
+  it("turns a # heading into h2 so the page keeps a single h1", () => {
+    expect(html("# Big")).toBe("<h2>Big</h2>");
+  });
+
+  it.each([
+    "<script>alert(1)</script>",
+    '<img src=x onerror="alert(1)">',
+    '<iframe src="https://evil.example"></iframe>',
+    "<a href=\"javascript:alert(1)\">x</a>",
+  ])("never renders raw HTML: %s", (payload) => {
+    const out = html(payload);
+    expect(out).not.toMatch(/<(script|img|iframe|a)\b/i);
+  });
+
+  it("strips javascript: links written in markdown", () => {
+    const out = html("[click](javascript:alert(document.cookie))");
+    expect(out).not.toContain("javascript:");
+  });
+
+  it("opens external links in a new tab safely", () => {
+    const out = html("[site](https://example.com)");
+    expect(out).toContain('target="_blank"');
+    expect(out).toContain('rel="noopener noreferrer"');
+  });
+
+  it("shows uploaded and https images but drops other sources", () => {
+    expect(html("![a](/uploads/cmabc123)")).toContain('src="/uploads/cmabc123"');
+    expect(html("![a](https://cdn.example.com/x.png)")).toContain("<img");
+    expect(html("![a](http://insecure.example/x.png)")).not.toContain("<img");
+    expect(html("![a](data:image/svg+xml;base64,PHN2Zz4=)")).not.toContain("<img");
+  });
+});
 
 const faqs = [
   { question: "Q one?", answer: "Answer one." },

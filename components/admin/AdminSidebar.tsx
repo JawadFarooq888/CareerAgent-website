@@ -12,6 +12,7 @@ import {
   HelpCircle,
   Mail,
   Settings,
+  UserRound,
   LogOut,
   ExternalLink,
 } from "lucide-react";
@@ -29,6 +30,7 @@ const links = [
   { href: "/admin/testimonials", label: "Testimonials", icon: Star },
   { href: "/admin/faqs", label: "FAQs", icon: HelpCircle },
   { href: "/admin/settings", label: "Site Settings", icon: Settings },
+  { href: "/admin/account", label: "Account", icon: UserRound },
 ];
 
 export function AdminSidebar() {

@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
+import { isSafeImageUrl } from "@/lib/uploads";
 
 export interface BlogPostData {
   slug: string;
@@ -10,6 +11,7 @@ export interface BlogPostData {
   publishedAt: string;
   seoTitle?: string;
   seoDescription?: string;
+  coverImage?: string;
 }
 
 // The original posts. They seed the database (prisma/seed-content.ts) and are
@@ -168,6 +170,7 @@ type BlogPostRow = {
   createdAt: Date;
   seoTitle: string | null;
   seoDescription: string | null;
+  coverImage?: string | null;
 };
 
 export function toBlogPostData(row: BlogPostRow): BlogPostData {
@@ -180,6 +183,7 @@ export function toBlogPostData(row: BlogPostRow): BlogPostData {
     publishedAt: (row.publishedAt ?? row.createdAt).toISOString().slice(0, 10),
     seoTitle: row.seoTitle || undefined,
     seoDescription: row.seoDescription || undefined,
+    coverImage: row.coverImage && isSafeImageUrl(row.coverImage) ? row.coverImage : undefined,
   };
 }
 

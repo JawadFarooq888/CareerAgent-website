@@ -24,6 +24,7 @@ export function createPrismaMock() {
     adminUser: model(),
     faq: model(),
     service: model(),
+    upload: model(),
     // Runs the batched operations, like Prisma's array form of $transaction.
     $transaction: vi.fn((ops: Promise<unknown>[]) => Promise.all(ops)),
   };
