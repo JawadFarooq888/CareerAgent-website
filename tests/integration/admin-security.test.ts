@@ -39,6 +39,7 @@ const services = await import("@/lib/actions/services");
 const settings = await import("@/lib/actions/settings");
 const subscribers = await import("@/lib/actions/subscribers");
 const account = await import("@/lib/actions/account");
+const pageContent = await import("@/lib/actions/page-content");
 const inquiries = await import("@/lib/actions/inquiries");
 const { GET: exportSubscribers } = await import("@/app/admin/(dashboard)/newsletter/export/route");
 const { default: proxy } = await import("@/proxy");
@@ -82,6 +83,8 @@ const adminActions: [string, () => Promise<unknown>][] = [
   ["updateSiteSettings", () => settings.updateSiteSettings(null, anyForm())],
   ["deleteSubscriber", () => subscribers.deleteSubscriber("id")],
   ["changePassword", () => account.changePassword(null, anyForm())],
+  ["savePageContent", () => pageContent.savePageContent("global", null, anyForm())],
+  ["resetPageContent", () => pageContent.resetPageContent("global")],
   ["updateInquiryStatus", () => inquiries.updateInquiryStatus("id", "CLOSED")],
 ];
 
@@ -106,6 +109,7 @@ describe("admin Server Actions without a session", () => {
       settings,
       subscribers,
       account,
+      pageContent,
       inquiries,
     ].flatMap((mod) =>
       Object.entries(mod).filter(([, v]) => typeof v === "function").map(([k]) => k)
@@ -174,6 +178,9 @@ describe("admin Server Actions with a session", () => {
     const result = await settings.updateSiteSettings(
       null,
       form({
+        ownerName: "Jane Doe",
+        ownerTitle: "Career Agent",
+        notificationEmail: "leads@example.com",
         email: "new@example.com",
         phone: "+1 555 0100",
         whatsappNumber: "+1 (555) 0100-999",
@@ -184,7 +191,7 @@ describe("admin Server Actions with a session", () => {
       })
     );
     expect(result?.ok).toBe(true);
-    expect(prisma.current.contentBlock.upsert).toHaveBeenCalledTimes(7);
+    expect(prisma.current.contentBlock.upsert).toHaveBeenCalledTimes(10);
     expect(prisma.current.contentBlock.upsert).toHaveBeenCalledWith({
       where: { key: "settings.whatsappNumber" },
       update: { value: "15550100999" },
@@ -197,7 +204,18 @@ describe("admin Server Actions with a session", () => {
     async (link) => {
       const result = await settings.updateSiteSettings(
         null,
-        form({ email: "a@b.co", phone: "", whatsappNumber: "", address: "", linkedin: link, twitter: "", instagram: "" })
+        form({
+          ownerName: "Jane Doe",
+          ownerTitle: "",
+          notificationEmail: "a@b.co",
+          email: "a@b.co",
+          phone: "",
+          whatsappNumber: "",
+          address: "",
+          linkedin: link,
+          twitter: "",
+          instagram: "",
+        })
       );
       expect(result?.ok).toBe(false);
       expect(prisma.current.contentBlock.upsert).not.toHaveBeenCalled();

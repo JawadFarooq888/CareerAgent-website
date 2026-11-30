@@ -1,25 +1,27 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getTestimonials } from "@/lib/site-data";
+import { getPageText } from "@/lib/page-content";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { TestimonialCard } from "@/components/marketing/TestimonialCard";
 
 export async function TestimonialsPreview() {
-  const testimonials = (await getTestimonials()).slice(0, 6);
+  const [all, { t }] = await Promise.all([getTestimonials(), getPageText()]);
+  const testimonials = all.slice(0, 6);
   if (testimonials.length === 0) return null;
 
   return (
     <section className="bg-mist-50 py-20 sm:py-28">
       <div className="container-page">
         <SectionHeading
-          eyebrow="Success Stories"
-          title="Real clients, real results"
-          description="A few of the professionals I've helped land offers over the past year."
+          eyebrow={t("home.testimonials.eyebrow")}
+          title={t("home.testimonials.title")}
+          description={t("home.testimonials.description")}
         />
 
         <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {testimonials.map((t, i) => (
-            <TestimonialCard key={`${t.name}-${i}`} {...t} />
+          {testimonials.map((item, i) => (
+            <TestimonialCard key={`${item.name}-${i}`} {...item} />
           ))}
         </div>
 
@@ -28,7 +30,7 @@ export async function TestimonialsPreview() {
             href="/testimonials"
             className="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:text-brand-700"
           >
-            Read more success stories <ArrowRight size={16} />
+            {t("home.testimonials.link")} <ArrowRight size={16} />
           </Link>
         </div>
       </div>

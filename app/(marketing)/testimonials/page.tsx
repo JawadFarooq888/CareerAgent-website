@@ -5,6 +5,7 @@ import { TestimonialCard } from "@/components/marketing/TestimonialCard";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { FadeIn } from "@/components/marketing/FadeIn";
 import { getTestimonials } from "@/lib/site-data";
+import { getPageText } from "@/lib/page-content";
 import { siteConfig } from "@/lib/site-config";
 
 // Refreshed on demand when testimonials change in the admin panel; hourly as a backstop.
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export default async function TestimonialsPage() {
-  const testimonials = await getTestimonials();
+  const [testimonials, { t }] = await Promise.all([getTestimonials(), getPageText()]);
 
   // Note: no aggregateRating/review schema here on purpose — Google's
   // structured data policy prohibits review markup that isn't from real,
@@ -39,16 +40,16 @@ export default async function TestimonialsPage() {
     <>
       <JsonLd data={jsonLd} />
       <PageHero
-        eyebrow="Success Stories"
-        title="Real clients, real results"
-        description="A track record of helping professionals land interviews and offers faster."
+        eyebrow={t("testimonials.hero.eyebrow")}
+        title={t("testimonials.hero.title")}
+        description={t("testimonials.hero.description")}
       />
 
       <FadeIn>
         <section className="bg-mist-50 py-20 sm:py-28">
           <div className="container-page grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {testimonials.map((t, i) => (
-              <TestimonialCard key={`${t.name}-${i}`} {...t} />
+            {testimonials.map((item, i) => (
+              <TestimonialCard key={`${item.name}-${i}`} {...item} />
             ))}
           </div>
         </section>

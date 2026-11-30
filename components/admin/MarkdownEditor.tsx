@@ -22,10 +22,14 @@ export function MarkdownEditor({
   name,
   defaultValue = "",
   required,
+  label = "Content",
+  rows = 18,
 }: {
   name: string;
   defaultValue?: string;
   required?: boolean;
+  label?: string;
+  rows?: number;
 }) {
   const [value, setValue] = useState(defaultValue);
   const [tab, setTab] = useState<"write" | "preview">("write");
@@ -70,7 +74,7 @@ export function MarkdownEditor({
     <div>
       <div className="mb-1.5 flex items-center justify-between">
         <label htmlFor={name} className="text-sm font-medium text-ink-900">
-          Content {required && <span className="text-brand-600">*</span>}
+          {label} {required && <span className="text-brand-600">*</span>}
         </label>
         <div role="tablist" className="flex rounded-full bg-mist-100 p-0.5 text-xs font-semibold">
           {(["write", "preview"] as const).map((t) => (
@@ -132,7 +136,7 @@ export function MarkdownEditor({
           id={name}
           name={name}
           required={required}
-          rows={18}
+          rows={rows}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           className={cn(

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Globe, Mail, Phone } from "lucide-react";
 import { siteConfig, companyLinks, footerLinks } from "@/lib/site-config";
-import { getServices, getSiteSettings } from "@/lib/site-data";
+import { getServices } from "@/lib/site-data";
+import { getPageText } from "@/lib/page-content";
 import { NewsletterForm } from "@/components/marketing/NewsletterForm";
 import { Logo } from "@/components/marketing/Logo";
 import { LinkedInIcon, TwitterIcon, InstagramIcon } from "@/components/marketing/BrandIcons";
@@ -13,7 +14,7 @@ function FooterHeading({ children }: { children: React.ReactNode }) {
 }
 
 export async function Footer() {
-  const [services, settings] = await Promise.all([getServices(), getSiteSettings()]);
+  const [services, { t, settings }] = await Promise.all([getServices(), getPageText()]);
   // A social link left blank in Site Settings is hidden.
   const socials = [
     { href: settings.linkedin, label: "LinkedIn", Icon: LinkedInIcon },
@@ -29,8 +30,7 @@ export async function Footer() {
             <Logo />
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-900/70">
-            Hands-on job search support, resume and LinkedIn optimization, and interview coaching
-            — so you land offers faster.
+            {t("global.footer.about")}
           </p>
           <div className="mt-6 max-w-sm">
             <NewsletterForm />
@@ -116,7 +116,7 @@ export async function Footer() {
             href="/book-consultation"
             className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
           >
-            Book a free consultation <ArrowRight size={14} />
+            {t("global.navButton")} <ArrowRight size={14} />
           </Link>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/marketing/PageHero";
 import { ConsultationForm } from "@/components/marketing/ConsultationForm";
+import { getPageText } from "@/lib/page-content";
 
 export const metadata: Metadata = {
   title: "Book a Free Consultation",
@@ -10,18 +11,23 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BookConsultationPage() {
+// Refreshed on demand when page content changes in the admin panel; hourly as a backstop.
+export const revalidate = 3600;
+
+export default async function BookConsultationPage() {
+  const { t } = await getPageText();
+
   return (
     <>
       <PageHero
-        eyebrow="Book a Consultation"
-        title="Let's build your job search plan"
-        description="Send your details below and I'll personally reach out within one business day to schedule a time."
+        eyebrow={t("book.hero.eyebrow")}
+        title={t("book.hero.title")}
+        description={t("book.hero.description")}
       />
 
       <section className="bg-white py-20 sm:py-28">
         <div className="container-page mx-auto max-w-xl">
-          <ConsultationForm />
+          <ConsultationForm title={t("book.form.title")} text={t("book.form.text")} />
         </div>
       </section>
     </>

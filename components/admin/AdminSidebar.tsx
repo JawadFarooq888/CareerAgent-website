@@ -9,6 +9,7 @@ import {
   Star,
   Tag,
   Briefcase,
+  FileEdit,
   HelpCircle,
   Mail,
   Settings,
@@ -29,6 +30,7 @@ const links = [
   { href: "/admin/pricing", label: "Pricing", icon: Tag },
   { href: "/admin/testimonials", label: "Testimonials", icon: Star },
   { href: "/admin/faqs", label: "FAQs", icon: HelpCircle },
+  { href: "/admin/content", label: "Page Content", icon: FileEdit },
   { href: "/admin/settings", label: "Site Settings", icon: Settings },
   { href: "/admin/account", label: "Account", icon: UserRound },
 ];

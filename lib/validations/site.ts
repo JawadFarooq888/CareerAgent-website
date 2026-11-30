@@ -48,6 +48,13 @@ const optionalHttpsUrl = z
   });
 
 export const siteSettingsSchema = z.object({
+  ownerName: z.string().trim().min(2, "Please enter your name.").max(100, "Name is too long."),
+  ownerTitle: z.string().trim().max(100, "Title is too long."),
+  notificationEmail: z
+    .string()
+    .trim()
+    .max(254)
+    .email("Please enter a valid notification email address."),
   email: z.string().trim().max(254).email("Please enter a valid email address."),
   phone: z.string().trim().max(40, "Phone number is too long."),
   whatsappNumber: z

@@ -5,7 +5,7 @@ import { submitConsultationRequest } from "@/lib/actions/contact";
 import { TextField, TextAreaField, HoneypotField } from "@/components/ui/FormField";
 import { CheckCircle2 } from "lucide-react";
 
-export function ConsultationForm() {
+export function ConsultationForm({ title, text }: { title: string; text: string }) {
   const [state, formAction, isPending] = useActionState(submitConsultationRequest, null);
   const [startedAt] = useState(() => String(Date.now()));
 
@@ -24,12 +24,8 @@ export function ConsultationForm() {
       <HoneypotField />
       <input type="hidden" name="startedAt" value={startedAt} />
 
-      <h3 className="text-lg font-semibold text-ink-950">
-        Prefer we reach out to you instead?
-      </h3>
-      <p className="text-sm text-ink-900/70">
-        Send your details and I&apos;ll personally follow up to schedule a time that works.
-      </p>
+      <h3 className="text-lg font-semibold text-ink-950">{title}</h3>
+      <p className="text-sm text-ink-900/70">{text}</p>
 
       <TextField label="Full Name" name="name" required placeholder="Jane Doe" />
       <TextField label="Email" name="email" type="email" required placeholder="jane@example.com" />

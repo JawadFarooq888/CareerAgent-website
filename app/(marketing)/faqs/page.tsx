@@ -4,6 +4,7 @@ import { CTASection } from "@/components/marketing/CTASection";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { getFaqs } from "@/lib/site-data";
+import { getPageText } from "@/lib/page-content";
 
 // Refreshed on demand when FAQs change in the admin panel; hourly as a backstop.
 export const revalidate = 3600;
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 export default async function FaqsPage() {
-  const faqs = await getFaqs();
+  const [faqs, { t }] = await Promise.all([getFaqs(), getPageText()]);
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -35,9 +36,9 @@ export default async function FaqsPage() {
     <>
       <JsonLd data={faqJsonLd} />
       <PageHero
-        eyebrow="FAQs"
-        title="Frequently Asked Questions"
-        description="Everything you need to know before booking a consultation."
+        eyebrow={t("faqs.hero.eyebrow")}
+        title={t("faqs.hero.title")}
+        description={t("faqs.hero.description")}
       />
 
       <section className="bg-white py-20 sm:py-28">
@@ -46,10 +47,7 @@ export default async function FaqsPage() {
         </div>
       </section>
 
-      <CTASection
-        title="Still have questions?"
-        description="Book a free consultation and we'll walk through everything together."
-      />
+      <CTASection title={t("faqs.cta.title")} description={t("faqs.cta.description")} />
     </>
   );
 }

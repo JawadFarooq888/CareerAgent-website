@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getServices } from "@/lib/site-data";
+import { getPageText } from "@/lib/page-content";
 import { iconMap } from "@/components/marketing/icon-map";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 
 export async function ServicesGrid({ limit }: { limit?: number }) {
-  const services = await getServices();
+  const [services, { t }] = await Promise.all([getServices(), getPageText()]);
   const items = limit ? services.slice(0, limit) : services;
   if (items.length === 0) return null;
 
@@ -13,9 +14,9 @@ export async function ServicesGrid({ limit }: { limit?: number }) {
     <section className="bg-white py-20 sm:py-28">
       <div className="container-page">
         <SectionHeading
-          eyebrow="What I Offer"
-          title="Career services built to get you hired"
-          description="Every engagement is tailored to your background and goals — from a single resume rewrite to full done-for-you application management."
+          eyebrow={t("home.services.eyebrow")}
+          title={t("home.services.title")}
+          description={t("home.services.description")}
         />
 
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -49,7 +50,7 @@ export async function ServicesGrid({ limit }: { limit?: number }) {
               href="/services"
               className="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:text-brand-700"
             >
-              View all services <ArrowRight size={16} />
+              {t("home.services.link")} <ArrowRight size={16} />
             </Link>
           </div>
         )}

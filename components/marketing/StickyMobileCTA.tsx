@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
-export function StickyMobileCTA() {
+export function StickyMobileCTA({ label }: { label: string }) {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
@@ -26,7 +26,7 @@ export function StickyMobileCTA() {
       )}
     >
       <Button href="/book-consultation" className="w-full" size="md">
-        Book Your Free Consultation
+        {label}
       </Button>
     </div>
   );

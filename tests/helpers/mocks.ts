@@ -20,7 +20,7 @@ export function createPrismaMock() {
     blogPost: model(),
     pricingPackage: model(),
     testimonial: model(),
-    contentBlock: model(),
+    contentBlock: { ...model(), deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
     adminUser: model(),
     faq: model(),
     service: model(),

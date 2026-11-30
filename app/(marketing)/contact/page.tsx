@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { PageHero } from "@/components/marketing/PageHero";
 import { ContactForm } from "@/components/marketing/ContactForm";
-import { getSiteSettings } from "@/lib/site-data";
+import { getPageText } from "@/lib/page-content";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -12,21 +12,24 @@ export const metadata: Metadata = {
   },
 };
 
+// Refreshed on demand when settings or page content change in the admin panel; hourly as a backstop.
+export const revalidate = 3600;
+
 export default async function ContactPage() {
-  const settings = await getSiteSettings();
+  const { t, settings } = await getPageText();
 
   return (
     <>
       <PageHero
-        eyebrow="Contact"
-        title="Let's talk about your job search"
-        description="Have a question before booking a consultation? Send a message and I'll respond within one business day."
+        eyebrow={t("contact.hero.eyebrow")}
+        title={t("contact.hero.title")}
+        description={t("contact.hero.description")}
       />
 
       <section className="bg-white py-20 sm:py-28">
         <div className="container-page grid gap-12 lg:grid-cols-5">
           <div className="lg:col-span-2">
-            <h2 className="text-xl font-semibold text-ink-950">Contact Information</h2>
+            <h2 className="text-xl font-semibold text-ink-950">{t("contact.infoTitle")}</h2>
             <ul className="mt-6 space-y-5">
               <li className="flex items-start gap-3">
                 <Mail size={20} className="mt-0.5 shrink-0 text-brand-500" />

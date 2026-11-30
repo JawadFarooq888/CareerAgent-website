@@ -4,6 +4,7 @@ import { CTASection } from "@/components/marketing/CTASection";
 import { FadeIn } from "@/components/marketing/FadeIn";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { getServices } from "@/lib/site-data";
+import { getPageText } from "@/lib/page-content";
 import { siteConfig } from "@/lib/site-config";
 import { iconMap } from "@/components/marketing/icon-map";
 
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ServicesPage() {
-  const services = await getServices();
+  const [services, { t }] = await Promise.all([getServices(), getPageText()]);
   const servicesJsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -51,9 +52,9 @@ export default async function ServicesPage() {
     <>
       <JsonLd data={servicesJsonLd} />
       <PageHero
-        eyebrow="Services"
-        title="Career services built around your goals"
-        description="From a single resume rewrite to full done-for-you application management — choose the level of support that fits your job search."
+        eyebrow={t("services.hero.eyebrow")}
+        title={t("services.hero.title")}
+        description={t("services.hero.description")}
       />
 
       <FadeIn>

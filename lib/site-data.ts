@@ -34,6 +34,9 @@ export const getServices = cache(async (): Promise<ServiceData[]> => {
 });
 
 export type SiteSettings = {
+  ownerName: string;
+  ownerTitle: string;
+  notificationEmail: string;
   email: string;
   phone: string;
   whatsappNumber: string;
@@ -45,6 +48,9 @@ export type SiteSettings = {
 
 export const SETTINGS_PREFIX = "settings.";
 export const SETTINGS_KEYS = [
+  "ownerName",
+  "ownerTitle",
+  "notificationEmail",
   "email",
   "phone",
   "whatsappNumber",
@@ -55,6 +61,9 @@ export const SETTINGS_KEYS = [
 ] as const satisfies readonly (keyof SiteSettings)[];
 
 export const defaultSiteSettings: SiteSettings = {
+  ownerName: siteConfig.ownerName,
+  ownerTitle: siteConfig.ownerTitle,
+  notificationEmail: siteConfig.email,
   email: siteConfig.email,
   phone: siteConfig.phone,
   whatsappNumber: siteConfig.whatsappNumber,

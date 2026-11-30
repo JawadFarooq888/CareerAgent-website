@@ -21,7 +21,33 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
 
   return (
     <form action={formAction} className="max-w-3xl space-y-6">
-      <Section title="Contact details">
+      <Section title="About you">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField label="Your name" name="ownerName" required defaultValue={initial.ownerName} />
+          <TextField label="Your title" name="ownerTitle" defaultValue={initial.ownerTitle} placeholder="CEO & Career Agent" />
+        </div>
+        <p className="-mt-2 text-xs text-ink-900/70">
+          Used on the About page, the homepage card and anywhere page text says {"{ownerName}"}.
+        </p>
+      </Section>
+
+      <Section title="Lead notifications">
+        <div>
+          <TextField
+            label="Send new-inquiry emails to"
+            name="notificationEmail"
+            type="email"
+            required
+            defaultValue={initial.notificationEmail}
+          />
+          <p className="mt-1.5 text-xs text-ink-900/70">
+            Until you verify your own domain in Resend, emails are only delivered to the address
+            your Resend account was created with.
+          </p>
+        </div>
+      </Section>
+
+      <Section title="Contact details (shown on the website)">
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField label="Email" name="email" type="email" required defaultValue={initial.email} />
           <TextField label="Phone" name="phone" defaultValue={initial.phone} placeholder="+1 555 000 0000" />

@@ -89,6 +89,7 @@ export default async function AdminDashboardPage() {
             <StatCard href="/admin/pricing" label="Pricing Packages" value={counts.pricingPackages} />
             <StatCard href="/admin/testimonials" label="Testimonials" value={counts.testimonials} />
             <StatCard href="/admin/faqs" label="FAQs" value={counts.faqs} />
+            <StatCard href="/admin/content" label="Page Text (headlines, About, legal…)" value="Edit" />
             <StatCard href="/admin/settings" label="Contact & Social Links" value="Edit" />
           </div>
         </>

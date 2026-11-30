@@ -5,6 +5,7 @@ import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { FadeIn } from "@/components/marketing/FadeIn";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { getFaqs, getPricingPackages } from "@/lib/site-data";
+import { getPageText } from "@/lib/page-content";
 import { siteConfig } from "@/lib/site-config";
 
 // Refreshed on demand when packages change in the admin panel; hourly as a backstop.
@@ -19,7 +20,11 @@ export const metadata: Metadata = {
 };
 
 export default async function PricingPage() {
-  const [pricingPackages, faqs] = await Promise.all([getPricingPackages(), getFaqs()]);
+  const [pricingPackages, faqs, { t }] = await Promise.all([
+    getPricingPackages(),
+    getFaqs(),
+    getPageText(),
+  ]);
   const pricingJsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -51,9 +56,9 @@ export default async function PricingPage() {
     <>
       <JsonLd data={pricingJsonLd} />
       <PageHero
-        eyebrow="Pricing"
-        title="Simple, transparent pricing"
-        description="Choose the level of support that fits your job search. Not sure which package is right? Book a free consultation and we'll figure it out together."
+        eyebrow={t("pricing.hero.eyebrow")}
+        title={t("pricing.hero.title")}
+        description={t("pricing.hero.description")}
       />
 
       <FadeIn>
@@ -67,16 +72,18 @@ export default async function PricingPage() {
       </FadeIn>
 
       <FadeIn>
-        <section className="bg-mist-50 py-20 sm:py-28">
-          <div className="container-page mx-auto max-w-3xl">
-            <h2 className="text-center text-2xl font-bold text-ink-950 sm:text-3xl">
-              Pricing Questions
-            </h2>
-            <div className="mt-10">
-              <FaqAccordion items={faqs.slice(0, 3)} />
+        {faqs.length > 0 && (
+          <section className="bg-mist-50 py-20 sm:py-28">
+            <div className="container-page mx-auto max-w-3xl">
+              <h2 className="text-center text-2xl font-bold text-ink-950 sm:text-3xl">
+                {t("pricing.faqTitle")}
+              </h2>
+              <div className="mt-10">
+                <FaqAccordion items={faqs.slice(0, 3)} />
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </FadeIn>
     </>
   );

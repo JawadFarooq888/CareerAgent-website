@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getBlogPostBySlug } from "@/lib/blog";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Markdown } from "@/components/marketing/Markdown";
+import { getPageText } from "@/lib/page-content";
 import { CTASection } from "@/components/marketing/CTASection";
 import { siteConfig } from "@/lib/site-config";
 
@@ -41,7 +42,7 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await getBlogPostBySlug(slug);
+  const [post, { t, settings }] = await Promise.all([getBlogPostBySlug(slug), getPageText()]);
   if (!post) notFound();
 
   const jsonLd = {
@@ -52,7 +53,7 @@ export default async function BlogPostPage({
     datePublished: post.publishedAt,
     author: {
       "@type": "Person",
-      name: siteConfig.ownerName,
+      name: settings.ownerName,
     },
     publisher: {
       "@type": "Organization",
@@ -122,10 +123,7 @@ export default async function BlogPostPage({
         </div>
       </article>
 
-      <CTASection
-        title="Ready to put this into practice?"
-        description="Book a free consultation and let's apply these strategies to your specific job search."
-      />
+      <CTASection title={t("blog.post.ctaTitle")} description={t("blog.post.ctaDescription")} />
     </>
   );
 }

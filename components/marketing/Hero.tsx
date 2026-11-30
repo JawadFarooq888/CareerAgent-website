@@ -1,21 +1,17 @@
 import { ArrowRight, CalendarCheck, CheckCircle2, FileCheck2, Send, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { siteConfig } from "@/lib/site-config";
+import { getPageText } from "@/lib/page-content";
 
-const highlights = [
-  "Personalized job search strategy",
-  "Done-for-you applications",
-  "Real interview coaching",
-];
+type T = Awaited<ReturnType<typeof getPageText>>["t"];
 
-const pipeline = [
-  { icon: FileCheck2, label: "Resume & LinkedIn rebuilt", detail: "ATS-optimized", done: true },
-  { icon: Send, label: "Tailored applications sent", detail: "Every week", done: true },
-  { icon: CalendarCheck, label: "Interviews scheduled", detail: "With coaching", done: true },
-  { icon: Trophy, label: "Offer negotiated", detail: "Your next role", done: false },
-];
+function PipelineCard({ t, ownerName }: { t: T; ownerName: string }) {
+  const pipeline = [
+    { icon: FileCheck2, label: t("home.hero.card.step1"), detail: t("home.hero.card.step1Detail"), done: true },
+    { icon: Send, label: t("home.hero.card.step2"), detail: t("home.hero.card.step2Detail"), done: true },
+    { icon: CalendarCheck, label: t("home.hero.card.step3"), detail: t("home.hero.card.step3Detail"), done: true },
+    { icon: Trophy, label: t("home.hero.card.step4"), detail: t("home.hero.card.step4Detail"), done: false },
+  ];
 
-function PipelineCard() {
   return (
     <div className="relative mx-auto w-full max-w-md lg:mx-0 lg:ml-auto">
       <div
@@ -26,20 +22,20 @@ function PipelineCard() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-medium uppercase tracking-widest text-ink-900/70">
-              Your job search
+              {t("home.hero.card.label")}
             </p>
-            <p className="mt-1 text-lg font-semibold text-ink-950">Handled end to end</p>
+            <p className="mt-1 text-lg font-semibold text-ink-950">{t("home.hero.card.title")}</p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-            Active
+            {t("home.hero.card.status")}
           </span>
         </div>
 
         <ol className="mt-6 space-y-3">
-          {pipeline.map((step) => (
+          {pipeline.map((step, i) => (
             <li
-              key={step.label}
+              key={i}
               className="flex items-center gap-4 rounded-2xl border border-ink-950/5 bg-mist-50 p-4"
             >
               <span
@@ -62,23 +58,23 @@ function PipelineCard() {
 
         <div className="mt-6 flex items-center gap-3 border-t border-ink-950/10 pt-5">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-xs font-bold text-white">
-            {siteConfig.ownerName
+            {ownerName
               .split(" ")
               .map((p) => p[0])
               .join("")
               .slice(0, 2)}
           </span>
-          <p className="text-xs leading-relaxed text-ink-900/70">
-            <span className="font-semibold text-ink-950">{siteConfig.ownerName}</span> works on your
-            search every week, so you can focus on interviews.
-          </p>
+          <p className="text-xs leading-relaxed text-ink-900/70">{t("home.hero.card.note")}</p>
         </div>
       </div>
     </div>
   );
 }
 
-export function Hero() {
+export async function Hero() {
+  const { t, list, settings } = await getPageText();
+  const highlights = list("home.hero.highlights");
+
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-mist-100 via-mist-50 to-white">
       <div
@@ -100,47 +96,40 @@ export function Hero() {
       <div className="container-page relative grid items-center gap-14 py-20 sm:py-24 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:py-28">
         <div className="flex flex-col items-start gap-7">
           <p className="rounded-full border border-brand-500/30 bg-brand-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-brand-600">
-            {siteConfig.tagline}
+            {t("home.hero.badge")}
           </p>
           <h1 className="max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight text-ink-950 sm:text-5xl lg:text-[3.5rem]">
-            Land your next job faster with a{" "}
+            {t("home.hero.headlineStart")}{" "}
             <span className="bg-gradient-to-r from-brand-700 to-brand-500 bg-clip-text text-transparent">
-              career agent working for you
+              {t("home.hero.headlineHighlight")}
             </span>{" "}
-            — not the employer.
+            {t("home.hero.headlineEnd")}
           </h1>
-          <p className="max-w-xl text-lg leading-relaxed text-ink-900/70">
-            I handle the job search grind — finding roles, tailoring applications, and coaching you
-            through interviews — so you can focus on landing the offer.
-          </p>
+          <p className="max-w-xl text-lg leading-relaxed text-ink-900/70">{t("home.hero.subtext")}</p>
 
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
-            {highlights.map((item) => (
-              <li key={item} className="flex items-center gap-2 text-sm text-ink-900/70">
-                <CheckCircle2 size={18} className="text-brand-600" />
-                {item}
-              </li>
-            ))}
-          </ul>
+          {highlights.length > 0 && (
+            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              {highlights.map((item) => (
+                <li key={item} className="flex items-center gap-2 text-sm text-ink-900/70">
+                  <CheckCircle2 size={18} className="text-brand-600" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          )}
 
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Button href="/book-consultation" size="lg">
-              Book Your Free Consultation <ArrowRight size={18} />
+              {t("global.primaryButton")} <ArrowRight size={18} />
             </Button>
-            <Button
-              href="/services"
-              variant="outline"
-              size="lg"
-            >
-              Explore Services
+            <Button href="/services" variant="outline" size="lg">
+              {t("home.hero.secondaryButton")}
             </Button>
           </div>
-          <p className="text-xs text-ink-900/70">
-            Free 30-minute call &middot; No obligation &middot; Replies within 1 business day
-          </p>
+          <p className="text-xs text-ink-900/70">{t("home.hero.footnote")}</p>
         </div>
 
-        <PipelineCard />
+        <PipelineCard t={t} ownerName={settings.ownerName} />
       </div>
     </section>
   );

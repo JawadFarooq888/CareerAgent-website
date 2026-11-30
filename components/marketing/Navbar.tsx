@@ -13,7 +13,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function Navbar() {
+export function Navbar({ buttonLabel = "Book Free Consultation" }: { buttonLabel?: string }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -72,7 +72,7 @@ export function Navbar() {
 
         <div className="hidden lg:block">
           <Button href="/book-consultation" size="sm" className="px-5 py-2.5">
-            Book Free Consultation <ArrowRight size={15} />
+            {buttonLabel} <ArrowRight size={15} />
           </Button>
         </div>
 
@@ -116,7 +116,7 @@ export function Navbar() {
             )}
             <div className="mt-4 border-t border-black/5 px-1 pt-6">
               <Button href="/book-consultation" className="w-full">
-                Book Free Consultation <ArrowRight size={16} />
+                {buttonLabel} <ArrowRight size={16} />
               </Button>
               <p className="mt-3 text-center text-xs text-ink-900/70">
                 Free 30-minute call &middot; No obligation

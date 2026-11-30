@@ -1,15 +1,19 @@
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { getPageText } from "@/lib/page-content";
 
-const assurances = ["Free 30-minute call", "No obligation", "Reply within 1 business day"];
-
-export function CTASection({
-  title = "Ready to accelerate your job search?",
-  description = "Book a free, no-obligation consultation and let's build a plan to get you hired faster.",
+// Pass title/description to override the shared text on a specific page.
+export async function CTASection({
+  title,
+  description,
 }: {
   title?: string;
   description?: string;
 }) {
+  const { t, list } = await getPageText();
+  const assurances = list("global.cta.assurances");
+  const secondary = t("global.cta.secondaryButton");
+
   return (
     <section className="bg-white px-4 py-16 sm:px-6 sm:py-20">
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl border border-brand-500/15 bg-mist-100 px-6 py-14 text-center sm:px-12 sm:py-20">
@@ -27,30 +31,34 @@ export function CTASection({
         />
         <div className="relative flex flex-col items-center gap-6">
           <h2 className="max-w-2xl text-3xl font-bold tracking-tight text-ink-950 sm:text-4xl">
-            {title}
+            {title ?? t("global.cta.title")}
           </h2>
-          <p className="max-w-xl text-ink-900/70">{description}</p>
+          <p className="max-w-xl text-ink-900/70">{description ?? t("global.cta.description")}</p>
           <div className="flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
             <Button href="/book-consultation" size="lg" className="w-full sm:w-auto">
-              Book Your Free Consultation <ArrowRight size={18} />
+              {t("global.primaryButton")} <ArrowRight size={18} />
             </Button>
-            <Button
-              href="/pricing"
-              variant="ghost"
-              size="lg"
-              className="w-full hover:bg-white/70 sm:w-auto"
-            >
-              View Pricing
-            </Button>
+            {secondary && (
+              <Button
+                href="/pricing"
+                variant="ghost"
+                size="lg"
+                className="w-full hover:bg-white/70 sm:w-auto"
+              >
+                {secondary}
+              </Button>
+            )}
           </div>
-          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-ink-900/70">
-            {assurances.map((item) => (
-              <li key={item} className="flex items-center gap-2">
-                <CheckCircle2 size={16} className="text-brand-600" />
-                {item}
-              </li>
-            ))}
-          </ul>
+          {assurances.length > 0 && (
+            <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-ink-900/70">
+              {assurances.map((item) => (
+                <li key={item} className="flex items-center gap-2">
+                  <CheckCircle2 size={16} className="text-brand-600" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </section>

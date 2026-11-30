@@ -118,6 +118,9 @@ describe("serviceSchema", () => {
 
 describe("siteSettingsSchema", () => {
   const ok = {
+    ownerName: "Jane Doe",
+    ownerTitle: "Career Agent",
+    notificationEmail: "leads@example.com",
     email: "me@example.com",
     phone: "+1 555 0100",
     whatsappNumber: "",
@@ -147,6 +150,11 @@ describe("siteSettingsSchema", () => {
 
   it("rejects an invalid email", () => {
     expect(siteSettingsSchema.safeParse({ ...ok, email: "nope" }).success).toBe(false);
+  });
+
+  it("requires a valid lead-notification email and an owner name", () => {
+    expect(siteSettingsSchema.safeParse({ ...ok, notificationEmail: "" }).success).toBe(false);
+    expect(siteSettingsSchema.safeParse({ ...ok, ownerName: " " }).success).toBe(false);
   });
 });
 
