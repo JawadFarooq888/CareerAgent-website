@@ -3,7 +3,10 @@ import { PageHero } from "@/components/marketing/PageHero";
 import { CTASection } from "@/components/marketing/CTASection";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import { faqs } from "@/lib/placeholder-data";
+import { getFaqs } from "@/lib/site-data";
+
+// Refreshed on demand when FAQs change in the admin panel; hourly as a backstop.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "FAQs",
@@ -13,7 +16,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function FaqsPage() {
+export default async function FaqsPage() {
+  const faqs = await getFaqs();
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/marketing/PageHero";
 import { siteConfig } from "@/lib/site-config";
+import { getSiteSettings } from "@/lib/site-data";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function PrivacyPolicyPage() {
+export default async function PrivacyPolicyPage() {
+  const { email } = await getSiteSettings();
   const lastUpdated = "November 8, 2026";
   const { legal } = siteConfig;
 
@@ -31,7 +33,7 @@ export default function PrivacyPolicyPage() {
             {legal.name}
             {legal.registeredAddress ? `, ${legal.registeredAddress}` : ""} is the data
             controller for the information described here. You can contact us about privacy at{" "}
-            <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>.
+            <a href={`mailto:${email}`}>{email}</a>.
           </p>
 
           <h2>What we collect and why</h2>
@@ -108,7 +110,7 @@ export default function PrivacyPolicyPage() {
             You can ask us to give you a copy of your data, correct it, delete it, or stop using it
             for a particular purpose. Where we rely on your consent, you can withdraw it at any
             time. To make a request, email{" "}
-            <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>. We will reply within one
+            <a href={`mailto:${email}`}>{email}</a>. We will reply within one
             month. If you are in the UK or EU, you also have the right to complain to your local
             data protection authority.
           </p>

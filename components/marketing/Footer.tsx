@@ -1,16 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, Globe, Mail, Phone } from "lucide-react";
 import { siteConfig, companyLinks, footerLinks } from "@/lib/site-config";
-import { services } from "@/lib/placeholder-data";
+import { getServices, getSiteSettings } from "@/lib/site-data";
 import { NewsletterForm } from "@/components/marketing/NewsletterForm";
 import { Logo } from "@/components/marketing/Logo";
 import { LinkedInIcon, TwitterIcon, InstagramIcon } from "@/components/marketing/BrandIcons";
-
-const socials = [
-  { href: siteConfig.social.linkedin, label: "LinkedIn", Icon: LinkedInIcon },
-  { href: siteConfig.social.twitter, label: "Twitter", Icon: TwitterIcon },
-  { href: siteConfig.social.instagram, label: "Instagram", Icon: InstagramIcon },
-];
 
 function FooterHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -18,7 +12,15 @@ function FooterHeading({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function Footer() {
+export async function Footer() {
+  const [services, settings] = await Promise.all([getServices(), getSiteSettings()]);
+  // A social link left blank in Site Settings is hidden.
+  const socials = [
+    { href: settings.linkedin, label: "LinkedIn", Icon: LinkedInIcon },
+    { href: settings.twitter, label: "Twitter", Icon: TwitterIcon },
+    { href: settings.instagram, label: "Instagram", Icon: InstagramIcon },
+  ].filter((s) => s.href);
+
   return (
     <footer className="border-t border-ink-950/5 bg-mist-50 text-ink-900/70">
       <div className="container-page grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
@@ -77,22 +79,26 @@ export function Footer() {
           <ul className="mt-5 space-y-3.5 text-sm text-ink-900/70">
             <li className="flex items-center gap-3">
               <Mail size={16} className="shrink-0 text-brand-600" />
-              <a href={`mailto:${siteConfig.email}`} className="break-all hover:text-brand-600">
-                {siteConfig.email}
+              <a href={`mailto:${settings.email}`} className="break-all hover:text-brand-600">
+                {settings.email}
               </a>
             </li>
-            <li className="flex items-center gap-3">
-              <Phone size={16} className="shrink-0 text-brand-600" />
-              <a href={`tel:${siteConfig.phone.replace(/\s/g, "")}`} className="hover:text-brand-600">
-                {siteConfig.phone}
-              </a>
-            </li>
-            <li className="flex items-center gap-3">
-              <Globe size={16} className="shrink-0 text-brand-600" />
-              <span>{siteConfig.address}</span>
-            </li>
+            {settings.phone && (
+              <li className="flex items-center gap-3">
+                <Phone size={16} className="shrink-0 text-brand-600" />
+                <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className="hover:text-brand-600">
+                  {settings.phone}
+                </a>
+              </li>
+            )}
+            {settings.address && (
+              <li className="flex items-center gap-3">
+                <Globe size={16} className="shrink-0 text-brand-600" />
+                <span>{settings.address}</span>
+              </li>
+            )}
           </ul>
-          <div className="mt-6 flex gap-3">
+          <div className={socials.length ? "mt-6 flex gap-3" : "hidden"}>
             {socials.map(({ href, label, Icon }) => (
               <a
                 key={label}

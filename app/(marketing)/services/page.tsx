@@ -3,9 +3,12 @@ import { PageHero } from "@/components/marketing/PageHero";
 import { CTASection } from "@/components/marketing/CTASection";
 import { FadeIn } from "@/components/marketing/FadeIn";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import { services } from "@/lib/placeholder-data";
+import { getServices } from "@/lib/site-data";
 import { siteConfig } from "@/lib/site-config";
 import { iconMap } from "@/components/marketing/icon-map";
+
+// Refreshed on demand when services change in the admin panel; hourly as a backstop.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Services",
@@ -16,7 +19,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const services = await getServices();
   const servicesJsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -56,7 +60,7 @@ export default function ServicesPage() {
         <section className="bg-white py-20 sm:py-28">
           <div className="container-page grid gap-6 sm:grid-cols-2">
             {services.map((service) => {
-              const Icon = iconMap[service.icon];
+              const Icon = iconMap[service.icon] ?? iconMap.Target;
               return (
                 <div
                   key={service.slug}

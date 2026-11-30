@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/marketing/PageHero";
 import { siteConfig } from "@/lib/site-config";
+import { getSiteSettings } from "@/lib/site-data";
 
 export const metadata: Metadata = {
   title: "Refund Policy",
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RefundPolicyPage() {
+export default async function RefundPolicyPage() {
+  const { email } = await getSiteSettings();
   const lastUpdated = "November 8, 2026";
   const days = siteConfig.legal.refundWindowDays;
 
@@ -52,7 +54,7 @@ export default function RefundPolicyPage() {
               and look up your order using the email address you paid with, or
             </li>
             <li>
-              email us at <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a> with your
+              email us at <a href={`mailto:${email}`}>{email}</a> with your
               order number, and we will arrange it for you.
             </li>
           </ul>
@@ -68,7 +70,7 @@ export default function RefundPolicyPage() {
           <p>
             If you have any questions about this policy, please{" "}
             <Link href="/contact">contact us</Link> or email{" "}
-            <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>. See also our{" "}
+            <a href={`mailto:${email}`}>{email}</a>. See also our{" "}
             <Link href="/terms-conditions">Terms &amp; Conditions</Link>.
           </p>
         </div>

@@ -4,16 +4,18 @@ import { FloatingActions } from "@/components/marketing/FloatingActions";
 import { StickyMobileCTA } from "@/components/marketing/StickyMobileCTA";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { siteConfig } from "@/lib/site-config";
+import { getSiteSettings } from "@/lib/site-data";
 
-export default function MarketingLayout({ children }: { children: React.ReactNode }) {
+export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
+  const settings = await getSiteSettings();
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
     name: siteConfig.name,
     description: siteConfig.description,
     url: siteConfig.url,
-    email: siteConfig.email,
-    telephone: siteConfig.phone,
+    email: settings.email,
+    telephone: settings.phone || undefined,
     areaServed: {
       "@type": "Country",
       name: "United States",
@@ -24,7 +26,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       name: siteConfig.ownerName,
       jobTitle: siteConfig.ownerTitle,
     },
-    sameAs: [siteConfig.social.linkedin, siteConfig.social.twitter, siteConfig.social.instagram],
+    sameAs: [settings.linkedin, settings.twitter, settings.instagram].filter(Boolean),
   };
 
   return (
@@ -33,7 +35,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <Navbar />
       <main id="main" className="flex-1">{children}</main>
       <Footer />
-      <FloatingActions />
+      <FloatingActions phone={settings.phone} whatsappNumber={settings.whatsappNumber} />
       <StickyMobileCTA />
     </>
   );

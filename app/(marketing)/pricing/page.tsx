@@ -4,8 +4,7 @@ import { PricingCard } from "@/components/marketing/PricingCard";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { FadeIn } from "@/components/marketing/FadeIn";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import { faqs } from "@/lib/placeholder-data";
-import { getPricingPackages } from "@/lib/site-data";
+import { getFaqs, getPricingPackages } from "@/lib/site-data";
 import { siteConfig } from "@/lib/site-config";
 
 // Refreshed on demand when packages change in the admin panel; hourly as a backstop.
@@ -20,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PricingPage() {
-  const pricingPackages = await getPricingPackages();
+  const [pricingPackages, faqs] = await Promise.all([getPricingPackages(), getFaqs()]);
   const pricingJsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",

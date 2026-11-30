@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { services } from "@/lib/placeholder-data";
+import { getServices } from "@/lib/site-data";
 import { iconMap } from "@/components/marketing/icon-map";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 
-export function ServicesGrid({ limit }: { limit?: number }) {
+export async function ServicesGrid({ limit }: { limit?: number }) {
+  const services = await getServices();
   const items = limit ? services.slice(0, limit) : services;
+  if (items.length === 0) return null;
 
   return (
     <section className="bg-white py-20 sm:py-28">
@@ -18,7 +20,7 @@ export function ServicesGrid({ limit }: { limit?: number }) {
 
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((service) => {
-            const Icon = iconMap[service.icon];
+            const Icon = iconMap[service.icon] ?? iconMap.Target;
             return (
               <Link
                 key={service.slug}

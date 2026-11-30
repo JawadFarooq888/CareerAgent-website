@@ -34,8 +34,12 @@ vi.mock("next/navigation", () => ({
 const blog = await import("@/lib/actions/blog");
 const pricing = await import("@/lib/actions/pricing");
 const testimonials = await import("@/lib/actions/testimonials");
-const content = await import("@/lib/actions/content");
+const faqs = await import("@/lib/actions/faqs");
+const services = await import("@/lib/actions/services");
+const settings = await import("@/lib/actions/settings");
+const subscribers = await import("@/lib/actions/subscribers");
 const inquiries = await import("@/lib/actions/inquiries");
+const { GET: exportSubscribers } = await import("@/app/admin/(dashboard)/newsletter/export/route");
 const { default: proxy } = await import("@/proxy");
 
 const anyForm = () =>
@@ -50,8 +54,11 @@ const anyForm = () =>
     ctaText: "Buy",
     quote: "A quote long enough.",
     rating: "5",
-    key: "home.hero",
-    value: "Hi",
+    question: "A question?",
+    answer: "An answer long enough.",
+    summary: "A summary long enough.",
+    icon: "Target",
+    email: "owner@example.com",
   });
 
 // Every admin Server Action, called the way an attacker would via direct POST.
@@ -65,13 +72,21 @@ const adminActions: [string, () => Promise<unknown>][] = [
   ["createTestimonial", () => testimonials.createTestimonial(null, anyForm())],
   ["updateTestimonial", () => testimonials.updateTestimonial("id", null, anyForm())],
   ["deleteTestimonial", () => testimonials.deleteTestimonial("id")],
-  ["upsertContentBlock", () => content.upsertContentBlock(anyForm())],
-  ["deleteContentBlock", () => content.deleteContentBlock("id")],
+  ["createFaq", () => faqs.createFaq(null, anyForm())],
+  ["updateFaq", () => faqs.updateFaq("id", null, anyForm())],
+  ["deleteFaq", () => faqs.deleteFaq("id")],
+  ["createService", () => services.createService(null, anyForm())],
+  ["updateService", () => services.updateService("id", null, anyForm())],
+  ["deleteService", () => services.deleteService("id")],
+  ["updateSiteSettings", () => settings.updateSiteSettings(null, anyForm())],
+  ["deleteSubscriber", () => subscribers.deleteSubscriber("id")],
   ["updateInquiryStatus", () => inquiries.updateInquiryStatus("id", "CLOSED")],
 ];
 
-const allPrismaCalls = () =>
-  Object.values(prisma.current).flatMap((m) => Object.values(m).flatMap((fn) => fn.mock.calls));
+const allPrismaCalls = () => {
+  const { $transaction: _tx, ...models } = prisma.current;
+  return Object.values(models).flatMap((m) => Object.values(m).flatMap((fn) => fn.mock.calls));
+};
 
 beforeEach(() => {
   prisma.current = createPrismaMock();
@@ -80,7 +95,16 @@ beforeEach(() => {
 
 describe("admin Server Actions without a session", () => {
   it("covers every exported admin action", () => {
-    const exported = [blog, pricing, testimonials, content, inquiries].flatMap((mod) =>
+    const exported = [
+      blog,
+      pricing,
+      testimonials,
+      faqs,
+      services,
+      settings,
+      subscribers,
+      inquiries,
+    ].flatMap((mod) =>
       Object.entries(mod).filter(([, v]) => typeof v === "function").map(([k]) => k)
     );
     expect(exported.sort()).toEqual(adminActions.map(([name]) => name).sort());
@@ -89,6 +113,13 @@ describe("admin Server Actions without a session", () => {
   it.each(adminActions)("%s is rejected and never touches the database", async (_name, call) => {
     await expect(call()).rejects.toThrow("Unauthorized");
     expect(allPrismaCalls()).toHaveLength(0);
+    expect(prisma.current.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("newsletter CSV export returns 401 and no data", async () => {
+    const res = await exportSubscribers();
+    expect(res.status).toBe(401);
+    expect(prisma.current.newsletterSubscriber.findMany).not.toHaveBeenCalled();
   });
 });
 
@@ -115,9 +146,69 @@ describe("admin Server Actions with a session", () => {
     expect(prisma.current.testimonial.delete).toHaveBeenCalledWith({ where: { id: "t-1" } });
   });
 
-  it("upsertContentBlock ignores a blank key", async () => {
-    await content.upsertContentBlock(form({ key: "   ", value: "x" }));
-    expect(prisma.current.contentBlock.upsert).not.toHaveBeenCalled();
+  it("createService builds the link name from the title", async () => {
+    await expect(
+      services.createService(
+        null,
+        form({ title: "Résumé & Cover Letters!", summary: "A summary long enough.", icon: "Mail" })
+      )
+    ).rejects.toMatchObject({ url: "/admin/services" });
+    expect(prisma.current.service.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ slug: "resume-cover-letters", icon: "Mail" }),
+    });
+  });
+
+  it("createService refuses an icon that is not in the list", async () => {
+    const result = await services.createService(
+      null,
+      form({ title: "Hello", summary: "A summary long enough.", icon: "Bomb" })
+    );
+    expect(result?.ok).toBe(false);
+    expect(prisma.current.service.create).not.toHaveBeenCalled();
+  });
+
+  it("updateSiteSettings saves every setting under the settings. prefix", async () => {
+    const result = await settings.updateSiteSettings(
+      null,
+      form({
+        email: "new@example.com",
+        phone: "+1 555 0100",
+        whatsappNumber: "+1 (555) 0100-999",
+        address: "Remote",
+        linkedin: "https://linkedin.com/in/me",
+        twitter: "",
+        instagram: "",
+      })
+    );
+    expect(result?.ok).toBe(true);
+    expect(prisma.current.contentBlock.upsert).toHaveBeenCalledTimes(7);
+    expect(prisma.current.contentBlock.upsert).toHaveBeenCalledWith({
+      where: { key: "settings.whatsappNumber" },
+      update: { value: "15550100999" },
+      create: { key: "settings.whatsappNumber", value: "15550100999" },
+    });
+  });
+
+  it.each(["javascript:alert(1)", "http://insecure.example", "not a url"])(
+    "updateSiteSettings rejects social link %j",
+    async (link) => {
+      const result = await settings.updateSiteSettings(
+        null,
+        form({ email: "a@b.co", phone: "", whatsappNumber: "", address: "", linkedin: link, twitter: "", instagram: "" })
+      );
+      expect(result?.ok).toBe(false);
+      expect(prisma.current.contentBlock.upsert).not.toHaveBeenCalled();
+    }
+  );
+
+  it("newsletter CSV export neutralises formula injection", async () => {
+    prisma.current.newsletterSubscriber.findMany.mockResolvedValue([
+      { id: "1", email: "=HYPERLINK(\"http://evil\")@x.co", subscribedAt: new Date("2026-01-01") },
+    ]);
+    const res = await exportSubscribers();
+    const body = await res.text();
+    expect(res.headers.get("content-type")).toContain("text/csv");
+    expect(body).toContain(`"'=HYPERLINK(""http://evil"")@x.co"`);
   });
 
   it("updateInquiryStatus rejects a status that is not in the enum", async () => {

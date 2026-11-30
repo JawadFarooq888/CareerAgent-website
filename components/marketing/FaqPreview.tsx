@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { faqs } from "@/lib/placeholder-data";
+import { getFaqs } from "@/lib/site-data";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 
-export function FaqPreview() {
+export async function FaqPreview() {
+  const faqs = (await getFaqs()).slice(0, 4);
+  if (faqs.length === 0) return null;
+
   return (
     <section className="bg-mist-50 py-20 sm:py-28">
       <div className="container-page mx-auto max-w-3xl">
@@ -14,7 +17,7 @@ export function FaqPreview() {
         />
 
         <div className="mt-10">
-          <FaqAccordion items={faqs.slice(0, 4)} />
+          <FaqAccordion items={faqs} />
         </div>
 
         <div className="mt-8 text-center">

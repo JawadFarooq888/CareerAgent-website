@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/marketing/PageHero";
 import { siteConfig } from "@/lib/site-config";
+import { getSiteSettings } from "@/lib/site-data";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function TermsConditionsPage() {
+export default async function TermsConditionsPage() {
+  const { email } = await getSiteSettings();
   const lastUpdated = "November 8, 2026";
   const { legal } = siteConfig;
 
@@ -126,7 +128,7 @@ export default function TermsConditionsPage() {
           <h2>Contact</h2>
           <p>
             Questions about these terms can be sent to{" "}
-            <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a> or through our{" "}
+            <a href={`mailto:${email}`}>{email}</a> or through our{" "}
             <Link href="/contact">contact page</Link>.
           </p>
         </div>

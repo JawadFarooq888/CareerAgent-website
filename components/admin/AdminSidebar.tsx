@@ -8,7 +8,10 @@ import {
   Newspaper,
   Star,
   Tag,
-  FileEdit,
+  Briefcase,
+  HelpCircle,
+  Mail,
+  Settings,
   LogOut,
   ExternalLink,
 } from "lucide-react";
@@ -19,10 +22,13 @@ import { siteConfig } from "@/lib/site-config";
 const links = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/inquiries", label: "Inquiries", icon: Inbox },
+  { href: "/admin/newsletter", label: "Newsletter", icon: Mail },
   { href: "/admin/blog", label: "Blog", icon: Newspaper },
-  { href: "/admin/testimonials", label: "Testimonials", icon: Star },
+  { href: "/admin/services", label: "Services", icon: Briefcase },
   { href: "/admin/pricing", label: "Pricing", icon: Tag },
-  { href: "/admin/content", label: "Content", icon: FileEdit },
+  { href: "/admin/testimonials", label: "Testimonials", icon: Star },
+  { href: "/admin/faqs", label: "FAQs", icon: HelpCircle },
+  { href: "/admin/settings", label: "Site Settings", icon: Settings },
 ];
 
 export function AdminSidebar() {

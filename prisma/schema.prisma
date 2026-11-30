@@ -95,8 +95,27 @@ model NewsletterSubscriber {
   subscribedAt DateTime @default(now())
 }
 
+// Key/value store. Site settings use keys prefixed with "settings."
 model ContentBlock {
   id    String @id @default(cuid())
   key   String @unique
   value String
+}
+
+model Faq {
+  id        String  @id @default(cuid())
+  question  String
+  answer    String
+  order     Int     @default(0)
+  published Boolean @default(true)
+}
+
+model Service {
+  id        String  @id @default(cuid())
+  slug      String  @unique
+  title     String
+  summary   String
+  icon      String  @default("Target")
+  order     Int     @default(0)
+  published Boolean @default(true)
 }

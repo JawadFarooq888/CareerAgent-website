@@ -1,9 +1,89 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
-import { pricingPackages, testimonials } from "@/lib/placeholder-data";
+import { faqs, pricingPackages, services, testimonials } from "@/lib/placeholder-data";
+import { siteConfig } from "@/lib/site-config";
 
-// Public pages read pricing and testimonials from the database so the admin
-// panel controls them. If the database cannot be reached, the built-in
-// content is shown instead so the site never renders empty.
+// Public pages read their content from the database so the admin panel
+// controls it. If the database cannot be reached, the built-in content is
+// shown instead so the site never renders empty.
+
+export type FaqData = { question: string; answer: string };
+export type ServiceData = { slug: string; title: string; summary: string; icon: string };
+
+export const getFaqs = cache(async (): Promise<FaqData[]> => {
+  try {
+    const rows = await prisma.faq.findMany({ where: { published: true }, orderBy: { order: "asc" } });
+    return rows.map(({ question, answer }) => ({ question, answer }));
+  } catch (error) {
+    console.error("FAQs: database unavailable, using built-in FAQs.", error);
+    return faqs.map((f) => ({ ...f }));
+  }
+});
+
+export const getServices = cache(async (): Promise<ServiceData[]> => {
+  try {
+    const rows = await prisma.service.findMany({
+      where: { published: true },
+      orderBy: { order: "asc" },
+    });
+    return rows.map(({ slug, title, summary, icon }) => ({ slug, title, summary, icon }));
+  } catch (error) {
+    console.error("Services: database unavailable, using built-in services.", error);
+    return services.map((s) => ({ ...s }));
+  }
+});
+
+export type SiteSettings = {
+  email: string;
+  phone: string;
+  whatsappNumber: string;
+  address: string;
+  linkedin: string;
+  twitter: string;
+  instagram: string;
+};
+
+export const SETTINGS_PREFIX = "settings.";
+export const SETTINGS_KEYS = [
+  "email",
+  "phone",
+  "whatsappNumber",
+  "address",
+  "linkedin",
+  "twitter",
+  "instagram",
+] as const satisfies readonly (keyof SiteSettings)[];
+
+export const defaultSiteSettings: SiteSettings = {
+  email: siteConfig.email,
+  phone: siteConfig.phone,
+  whatsappNumber: siteConfig.whatsappNumber,
+  address: siteConfig.address,
+  linkedin: siteConfig.social.linkedin,
+  twitter: siteConfig.social.twitter,
+  instagram: siteConfig.social.instagram,
+};
+
+// Values saved in the admin panel override the defaults in site-config.ts.
+// A saved empty value is kept (e.g. to hide a social link).
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
+  try {
+    const rows = await prisma.contentBlock.findMany({
+      where: { key: { startsWith: SETTINGS_PREFIX } },
+    });
+    const settings = { ...defaultSiteSettings };
+    for (const { key, value } of rows) {
+      const name = key.slice(SETTINGS_PREFIX.length);
+      if ((SETTINGS_KEYS as readonly string[]).includes(name)) {
+        settings[name as keyof SiteSettings] = value;
+      }
+    }
+    return settings;
+  } catch (error) {
+    console.error("Settings: database unavailable, using defaults.", error);
+    return { ...defaultSiteSettings };
+  }
+});
 
 export type PricingPackageData = {
   name: string;

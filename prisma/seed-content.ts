@@ -1,5 +1,5 @@
-// Copies the site's built-in blog posts, pricing packages and testimonials into
-// the database so they become editable in the admin panel.
+// Copies the site's built-in blog posts, pricing packages, testimonials, FAQs
+// and services into the database so they become editable in the admin panel.
 //
 // Safe to run more than once: each table is only filled if it is empty, so it
 // never duplicates or overwrites anything you have added in the admin panel.
@@ -9,7 +9,7 @@ import "dotenv/config";
 import { PrismaClient } from "../app/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { staticBlogPosts } from "../lib/blog";
-import { pricingPackages, testimonials } from "../lib/placeholder-data";
+import { faqs, pricingPackages, services, testimonials } from "../lib/placeholder-data";
 
 async function main() {
   const prisma = new PrismaClient({
@@ -81,6 +81,30 @@ async function main() {
       console.log(`Testimonials: added ${testimonials.length} testimonials.`);
     } else {
       console.log("Testimonials: table already has testimonials, skipped.");
+    }
+
+    if ((await prisma.faq.count()) === 0) {
+      await prisma.faq.createMany({
+        data: faqs.map((f, index) => ({ question: f.question, answer: f.answer, order: index })),
+      });
+      console.log(`FAQs: added ${faqs.length} FAQs.`);
+    } else {
+      console.log("FAQs: table already has FAQs, skipped.");
+    }
+
+    if ((await prisma.service.count()) === 0) {
+      await prisma.service.createMany({
+        data: services.map((s, index) => ({
+          slug: s.slug,
+          title: s.title,
+          summary: s.summary,
+          icon: s.icon,
+          order: index,
+        })),
+      });
+      console.log(`Services: added ${services.length} services.`);
+    } else {
+      console.log("Services: table already has services, skipped.");
     }
   } finally {
     await prisma.$disconnect();
