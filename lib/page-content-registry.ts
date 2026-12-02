@@ -473,6 +473,7 @@ export const contentSections: ContentSection[] = [
         "Career advice that actually works",
         "Practical, no-fluff guidance on resumes, LinkedIn, interviews, and job search strategy."
       ),
+      text("blog.post.relatedTitle", "Heading above the related articles", "Keep reading"),
       text("blog.post.ctaTitle", "Box under each post: title", "Ready to put this into practice?"),
       area(
         "blog.post.ctaDescription",

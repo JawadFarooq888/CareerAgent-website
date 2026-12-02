@@ -77,6 +77,33 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
         <TextField label="Instagram" name="instagram" defaultValue={initial.instagram} placeholder="https://instagram.com/..." />
       </Section>
 
+      <Section title="Google tools (SEO & visitor stats)">
+        <div>
+          <TextField
+            label="Google Search Console code"
+            name="gscVerification"
+            defaultValue={initial.gscVerification}
+            placeholder="Paste the verification code"
+          />
+          <p className="mt-1.5 text-xs text-ink-900/70">
+            In Search Console choose &ldquo;HTML tag&rdquo; and paste the code (or the whole tag)
+            here. Then submit your sitemap: /sitemap.xml
+          </p>
+        </div>
+        <div>
+          <TextField
+            label="Google Analytics ID"
+            name="gaMeasurementId"
+            defaultValue={initial.gaMeasurementId}
+            placeholder="G-XXXXXXXXXX"
+          />
+          <p className="mt-1.5 text-xs text-ink-900/70">
+            Leave blank to turn visitor tracking off. Your Privacy Policy already mentions Google
+            Analytics.
+          </p>
+        </div>
+      </Section>
+
       {state && (
         <p
           role="status"

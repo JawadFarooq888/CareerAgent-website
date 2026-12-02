@@ -1,14 +1,7 @@
-import type { Metadata } from "next";
+import { buildMetadata, pageSeo } from "@/lib/seo";
 import { LegalPage } from "@/components/marketing/LegalPage";
-import { siteConfig } from "@/lib/site-config";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: `Privacy Policy for ${siteConfig.name}.`,
-  alternates: {
-    canonical: "/privacy-policy",
-  },
-};
+export const metadata = buildMetadata(pageSeo.privacy);
 
 // Refreshed on demand when page content changes in the admin panel; hourly as a backstop.
 export const revalidate = 3600;

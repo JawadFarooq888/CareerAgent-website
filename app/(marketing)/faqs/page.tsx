@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { buildMetadata, pageSeo } from "@/lib/seo";
 import { PageHero } from "@/components/marketing/PageHero";
 import { CTASection } from "@/components/marketing/CTASection";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
@@ -9,13 +9,7 @@ import { getPageText } from "@/lib/page-content";
 // Refreshed on demand when FAQs change in the admin panel; hourly as a backstop.
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "FAQs",
-  description: "Answers to common questions about reverse recruiting, pricing, timelines, and how the process works.",
-  alternates: {
-    canonical: "/faqs",
-  },
-};
+export const metadata = buildMetadata(pageSeo.faqs);
 
 export default async function FaqsPage() {
   const [faqs, { t }] = await Promise.all([getFaqs(), getPageText()]);

@@ -1,16 +1,10 @@
-import type { Metadata } from "next";
+import { buildMetadata, pageSeo } from "@/lib/seo";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { PageHero } from "@/components/marketing/PageHero";
 import { ContactForm } from "@/components/marketing/ContactForm";
 import { getPageText } from "@/lib/page-content";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Get in touch to ask a question or discuss how CareerAgent can help with your job search.",
-  alternates: {
-    canonical: "/contact",
-  },
-};
+export const metadata = buildMetadata(pageSeo.contact);
 
 // Refreshed on demand when settings or page content change in the admin panel; hourly as a backstop.
 export const revalidate = 3600;

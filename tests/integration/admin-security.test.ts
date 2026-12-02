@@ -191,7 +191,7 @@ describe("admin Server Actions with a session", () => {
       })
     );
     expect(result?.ok).toBe(true);
-    expect(prisma.current.contentBlock.upsert).toHaveBeenCalledTimes(10);
+    expect(prisma.current.contentBlock.upsert).toHaveBeenCalledTimes(12);
     expect(prisma.current.contentBlock.upsert).toHaveBeenCalledWith({
       where: { key: "settings.whatsappNumber" },
       update: { value: "15550100999" },

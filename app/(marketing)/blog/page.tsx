@@ -1,16 +1,10 @@
-import type { Metadata } from "next";
+import { buildMetadata, pageSeo } from "@/lib/seo";
 import { PageHero } from "@/components/marketing/PageHero";
 import { BlogPostCard } from "@/components/marketing/BlogPostCard";
 import { getAllBlogPosts } from "@/lib/blog";
 import { getPageText } from "@/lib/page-content";
 
-export const metadata: Metadata = {
-  title: "Blog",
-  description: "Practical job search advice: resume tips, LinkedIn optimization, interview preparation, salary negotiation, and more.",
-  alternates: {
-    canonical: "/blog",
-  },
-};
+export const metadata = buildMetadata(pageSeo.blog);
 
 // Refreshed on demand when a post changes in the admin panel; hourly as a backstop.
 export const revalidate = 3600;
@@ -27,6 +21,8 @@ export default async function BlogPage() {
       />
 
       <section className="bg-white py-20 sm:py-28">
+        {/* Keeps the heading order h1 → h2 → h3 for screen readers and search engines. */}
+        <h2 className="sr-only">All articles</h2>
         <div className="container-page grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {posts.map((post) => (
             <BlogPostCard key={post.slug} post={post} />

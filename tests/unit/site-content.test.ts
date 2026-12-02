@@ -128,7 +128,29 @@ describe("siteSettingsSchema", () => {
     linkedin: "",
     twitter: "",
     instagram: "",
+    gaMeasurementId: "",
+    gscVerification: "",
   };
+
+  it("accepts a Google Analytics ID and rejects anything that is not one", () => {
+    expect(siteSettingsSchema.safeParse({ ...ok, gaMeasurementId: "G-ABC123XYZ9" }).success).toBe(true);
+    for (const bad of ["UA-12345-1", "G-", "G-abc'); alert(1);//", "https://example.com"]) {
+      expect(siteSettingsSchema.safeParse({ ...ok, gaMeasurementId: bad }).success, bad).toBe(false);
+    }
+  });
+
+  it("accepts a Search Console code, or the whole meta tag, and keeps just the code", () => {
+    const code = "abcDEF123_-abcDEF123_-abcDEF123";
+    expect(siteSettingsSchema.parse({ ...ok, gscVerification: code }).gscVerification).toBe(code);
+    expect(
+      siteSettingsSchema.parse({
+        ...ok,
+        gscVerification: `<meta name="google-site-verification" content="${code}" />`,
+      }).gscVerification
+    ).toBe(code);
+    expect(siteSettingsSchema.safeParse({ ...ok, gscVerification: "short" }).success).toBe(false);
+    expect(siteSettingsSchema.safeParse({ ...ok, gscVerification: '"><script>alert(1)</script>' }).success).toBe(false);
+  });
 
   it("accepts blanks for optional fields", () => {
     expect(siteSettingsSchema.safeParse(ok).success).toBe(true);

@@ -47,7 +47,24 @@ const optionalHttpsUrl = z
     message: "Links must start with https://",
   });
 
+// Search Console shows the code inside a <meta> tag; accept either the bare
+// code or the whole tag and keep just the code.
+const gscCode = z
+  .string()
+  .trim()
+  .transform((value) => value.match(/content=["']([^"']+)["']/i)?.[1] ?? value)
+  .refine((value) => value === "" || /^[A-Za-z0-9_-]{20,100}$/.test(value), {
+    message: "Search Console code looks wrong. Paste just the code, or the whole <meta> tag.",
+  });
+
 export const siteSettingsSchema = z.object({
+  gaMeasurementId: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || /^G-[A-Z0-9]{4,20}$/i.test(value), {
+      message: "Google Analytics ID must look like G-XXXXXXXXXX.",
+    }),
+  gscVerification: gscCode,
   ownerName: z.string().trim().min(2, "Please enter your name.").max(100, "Name is too long."),
   ownerTitle: z.string().trim().max(100, "Title is too long."),
   notificationEmail: z

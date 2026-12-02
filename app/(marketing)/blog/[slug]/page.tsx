@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getBlogPostBySlug } from "@/lib/blog";
+import { getAllBlogPosts, getBlogPostBySlug } from "@/lib/blog";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Markdown } from "@/components/marketing/Markdown";
+import { BlogPostCard } from "@/components/marketing/BlogPostCard";
 import { getPageText } from "@/lib/page-content";
 import { CTASection } from "@/components/marketing/CTASection";
+import { buildMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 
 // Posts come from the admin panel, so render per request: new posts appear
@@ -21,19 +23,14 @@ export async function generateMetadata({
   const post = await getBlogPostBySlug(slug);
   if (!post) return {};
 
-  return {
+  return buildMetadata({
+    path: `/blog/${post.slug}`,
     title: post.seoTitle ?? post.title,
     description: post.seoDescription ?? post.excerpt,
-    alternates: {
-      canonical: `/blog/${post.slug}`,
-    },
-    openGraph: {
-      type: "article",
-      title: post.seoTitle ?? post.title,
-      description: post.seoDescription ?? post.excerpt,
-      publishedTime: post.publishedAt,
-    },
-  };
+    type: "article",
+    publishedTime: post.publishedAt,
+    image: post.coverImage,
+  });
 }
 
 export default async function BlogPostPage({
@@ -42,15 +39,32 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [post, { t, settings }] = await Promise.all([getBlogPostBySlug(slug), getPageText()]);
+  const [post, allPosts, { t, settings }] = await Promise.all([
+    getBlogPostBySlug(slug),
+    getAllBlogPosts(),
+    getPageText(),
+  ]);
   if (!post) notFound();
+
+  // Up to three other articles, same category first, to keep readers on the site.
+  const related = allPosts
+    .filter((p) => p.slug !== post.slug)
+    .sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category))
+    .slice(0, 3);
+
+  const postUrl = `${siteConfig.url}/blog/${post.slug}`;
+  const imageUrl = post.coverImage
+    ? new URL(post.coverImage, siteConfig.url).toString()
+    : `${siteConfig.url}/opengraph-image`;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.excerpt,
+    image: [imageUrl],
     datePublished: post.publishedAt,
+    mainEntityOfPage: { "@type": "WebPage", "@id": postUrl },
     author: {
       "@type": "Person",
       name: settings.ownerName,
@@ -58,6 +72,7 @@ export default async function BlogPostPage({
     publisher: {
       "@type": "Organization",
       name: siteConfig.name,
+      url: siteConfig.url,
     },
   };
 
@@ -67,12 +82,7 @@ export default async function BlogPostPage({
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
       { "@type": "ListItem", position: 2, name: "Blog", item: `${siteConfig.url}/blog` },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: post.title,
-        item: `${siteConfig.url}/blog/${post.slug}`,
-      },
+      { "@type": "ListItem", position: 3, name: post.title, item: postUrl },
     ],
   };
 
@@ -122,6 +132,21 @@ export default async function BlogPostPage({
           </div>
         </div>
       </article>
+
+      {related.length > 0 && (
+        <section className="bg-mist-50 py-16 sm:py-20">
+          <div className="container-page">
+            <h2 className="text-2xl font-bold tracking-tight text-ink-950 sm:text-3xl">
+              {t("blog.post.relatedTitle")}
+            </h2>
+            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((p) => (
+                <BlogPostCard key={p.slug} post={p} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <CTASection title={t("blog.post.ctaTitle")} description={t("blog.post.ctaDescription")} />
     </>

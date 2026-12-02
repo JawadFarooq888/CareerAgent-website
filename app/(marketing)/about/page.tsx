@@ -1,18 +1,11 @@
-import type { Metadata } from "next";
+import { buildMetadata, pageSeo } from "@/lib/seo";
 import { CheckCircle2 } from "lucide-react";
 import { PageHero } from "@/components/marketing/PageHero";
 import { CTASection } from "@/components/marketing/CTASection";
 import { Markdown } from "@/components/marketing/Markdown";
 import { getPageText } from "@/lib/page-content";
-import { siteConfig } from "@/lib/site-config";
 
-export const metadata: Metadata = {
-  title: "About Me",
-  description: `Meet the person behind ${siteConfig.name}, helping professionals land their next role faster.`,
-  alternates: {
-    canonical: "/about",
-  },
-};
+export const metadata = buildMetadata(pageSeo.about);
 
 // Refreshed on demand when page content changes in the admin panel; hourly as a backstop.
 export const revalidate = 3600;

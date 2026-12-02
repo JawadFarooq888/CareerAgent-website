@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { buildMetadata, pageSeo } from "@/lib/seo";
 import { PageHero } from "@/components/marketing/PageHero";
 import { PricingCard } from "@/components/marketing/PricingCard";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
@@ -11,13 +11,7 @@ import { siteConfig } from "@/lib/site-config";
 // Refreshed on demand when packages change in the admin panel; hourly as a backstop.
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Pricing",
-  description: "Transparent pricing for reverse recruiting, resume writing, and career consulting packages.",
-  alternates: {
-    canonical: "/pricing",
-  },
-};
+export const metadata = buildMetadata(pageSeo.pricing);
 
 export default async function PricingPage() {
   const [pricingPackages, faqs, { t }] = await Promise.all([

@@ -44,6 +44,8 @@ export type SiteSettings = {
   linkedin: string;
   twitter: string;
   instagram: string;
+  gaMeasurementId: string;
+  gscVerification: string;
 };
 
 export const SETTINGS_PREFIX = "settings.";
@@ -58,6 +60,8 @@ export const SETTINGS_KEYS = [
   "linkedin",
   "twitter",
   "instagram",
+  "gaMeasurementId",
+  "gscVerification",
 ] as const satisfies readonly (keyof SiteSettings)[];
 
 export const defaultSiteSettings: SiteSettings = {
@@ -71,6 +75,9 @@ export const defaultSiteSettings: SiteSettings = {
   linkedin: siteConfig.social.linkedin,
   twitter: siteConfig.social.twitter,
   instagram: siteConfig.social.instagram,
+  // Can also be set with environment variables; the admin panel overrides them.
+  gaMeasurementId: process.env.NEXT_PUBLIC_GA_ID ?? "",
+  gscVerification: process.env.NEXT_PUBLIC_GSC_VERIFICATION ?? "",
 };
 
 // Values saved in the admin panel override the defaults in site-config.ts.

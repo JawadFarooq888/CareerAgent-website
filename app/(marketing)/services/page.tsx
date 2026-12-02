@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { buildMetadata, pageSeo } from "@/lib/seo";
 import { PageHero } from "@/components/marketing/PageHero";
 import { CTASection } from "@/components/marketing/CTASection";
 import { FadeIn } from "@/components/marketing/FadeIn";
@@ -11,14 +11,7 @@ import { iconMap } from "@/components/marketing/icon-map";
 // Refreshed on demand when services change in the admin panel; hourly as a backstop.
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Services",
-  description:
-    "Reverse recruiting, resume writing, LinkedIn optimization, interview coaching, and more — full-service career support to help you get hired faster.",
-  alternates: {
-    canonical: "/services",
-  },
-};
+export const metadata = buildMetadata(pageSeo.services);
 
 export default async function ServicesPage() {
   const [services, { t }] = await Promise.all([getServices(), getPageText()]);

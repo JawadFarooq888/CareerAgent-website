@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { buildMetadata, pageSeo } from "@/lib/seo";
 import { PageHero } from "@/components/marketing/PageHero";
 import { CTASection } from "@/components/marketing/CTASection";
 import { TestimonialCard } from "@/components/marketing/TestimonialCard";
@@ -11,13 +11,7 @@ import { siteConfig } from "@/lib/site-config";
 // Refreshed on demand when testimonials change in the admin panel; hourly as a backstop.
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Success Stories",
-  description: "Real results from clients who worked with CareerAgent to land interviews and job offers faster.",
-  alternates: {
-    canonical: "/testimonials",
-  },
-};
+export const metadata = buildMetadata(pageSeo.testimonials);
 
 export default async function TestimonialsPage() {
   const [testimonials, { t }] = await Promise.all([getTestimonials(), getPageText()]);
